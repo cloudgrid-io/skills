@@ -1,5 +1,5 @@
 ---
-version: 0.3.3
+version: 0.4.0
 name: build
 description: |
   Use when the user wants to create, build, scaffold, or put live an app, web
@@ -21,7 +21,7 @@ on the grid with the infrastructure it declares (managed database, cache, disk,
 an AI gateway with no API key), in any language or stack, with no Dockerfile or
 Kubernetes to write.
 
-The CLI verb is `grid`. The connector tools are `grid_*` (`grid_start`,
+Every step goes through the CloudGrid connector's `grid_*` tools (`grid_start`,
 `grid_plug`, and the others).
 
 If the idea itself is still fuzzy, run the `brainstorm` skill first, then come
@@ -29,38 +29,29 @@ back here.
 
 ## Step 0: Pick the route and orient
 
-**Route by where the work lives.**
+**Route by what you are plugging.**
 
-- **Files on disk** (a project folder, even a few files you just wrote): use the
-  `grid` CLI. `grid plug <folder>` plugs a folder with a `cloudgrid.yaml` as
-  that app, and any other folder as a one-page site (`index.html` at the folder
-  root). Plugging the same folder again updates it in place and keeps its URL.
-  `grid logs`, `grid secrets set`,
-  `grid env set`, `grid dev`, `grid status`, and `grid pull` cover the rest.
-- **Content not saved anywhere** (one HTML page written in chat): use the
-  connector, `grid_plug` with `html`.
+- **One self-contained HTML page** (written in chat or read from a file): use
+  `grid_plug` with `html`.
+- **A multi-file or framework app, or anything with `needs:`**: use `grid_plug`
+  with `artifact_files` (the files inline, plus a `cloudgrid.yaml`). Plugging
+  again with `target_entity_id` updates it in place and keeps its URL.
 - **Account and grid actions** (who can see an app, collaborators, listing or
-  creating grids): use the connector, `grid_visibility`, `grid_collab`,
-  `grid_list_grids`, `grid_create_grid`.
+  creating grids): `grid_visibility`, `grid_collab`, `grid_list_grids`,
+  `grid_create_grid`.
 
-**The CLI must be installed by the user.** Check with `grid --version`. If it is
-missing, show the install command and let the user run it:
-`brew install cloudgrid-io/tap/grid` (macOS, Linux) or
-`npm install -g @cloudgrid-io/cli` (any platform). Do not run the CLI through a
-package launcher. If the user does not want to install it, a small text-only
-project can go inline through `grid_plug` with `artifact_files` (files plus a
-`cloudgrid.yaml`). These steps need `grid` 0.25.0 or later. If
-`grid --version` prints an older version, or `grid` reports that it is below the
-supported version, show the upgrade command (`brew upgrade grid` or
-`npm install -g @cloudgrid-io/cli@latest`).
+**Large projects.** The connector plugs files inline. A small text-only project
+goes through `grid_plug` with `artifact_files`. A large project, or one with
+binary assets such as images and fonts, is better plugged from a terminal with
+the CloudGrid command-line tool; say so plainly and let the user do it there.
+If large files had to be left out of an inline plug, tell the user.
 
 **Orient.** Call `grid_start` before writing files. It returns the workflow
 index; `grid_get_template` loads the workflow and template you pick.
 
 **Sign in.** Creating anything needs a signed-in CloudGrid account. The
-connector asks the user to sign in when a tool needs it. For the CLI,
-`grid whoami` checks and `grid login` signs in through the browser; ask the user
-to finish it and wait. Do not invent another sign-in flow.
+connector asks the user to sign in when a tool needs it; ask the user to finish
+it, then call the tool again. Do not invent another sign-in flow.
 
 ## Step 1: Pick the shape
 
@@ -69,34 +60,26 @@ Two questions decide everything that follows.
 **Is this a quick static thing or a real app?**
 
 - A one-page static thing (a deck, a landing page, an HTML page, a demo, a game
-  prototype that runs in the browser) is fastest as an **inspiration**. If it
-  exists only in the conversation, plug it with `grid_plug` and the inline
-  `html` param; if it is on disk, put `index.html` at the folder root and run
-  `grid plug <folder>`. It goes live in seconds; do not add a `cloudgrid.yaml`
-  or a `services/` folder for it. Ask who should see it. Pass it at plug time,
-  `grid plug <folder> --visibility link` (or `private`), or change it later with
-  the command in the share hint `grid plug` prints,
-  `grid visibility set <name> link`. For content plugged with `grid_plug`, set who
-  can see it with `grid_visibility` (private, grid, or link - anyone with the
+  prototype that runs in the browser) is fastest as an **inspiration**: plug it
+  with `grid_plug` and the inline `html` param. It goes live in seconds; do not
+  add a `cloudgrid.yaml` or a `services/` folder for it. Ask who should see it,
+  then set it with `grid_visibility` (private, grid, or link - anyone with the
   link; add require_signin for signed-in accounts only, or indexed to be
   findable by search engines. Finer control: the inside/outside axes -
   inside: private|spaces|grid, outside: none|link|public. 'authenticated' is
   retired; 'org' is gone).
 - A real app (a backend, a dashboard, an API, anything with infrastructure or
-  more than one service) is an **owned runtime**: a folder with a
-  `cloudgrid.yaml` that declares `needs`, plugged with `grid plug <folder>`
-  (or `grid plug` from inside that folder).
-  The build is async - poll until it returns the live URL. Once live, set who
-  can open it with `grid_visibility` - ask the user rather than choosing for
-  them.
+  more than one service) is an **owned runtime**: files plus a
+  `cloudgrid.yaml` that declares `needs`, plugged with `grid_plug` and
+  `artifact_files`. The build is async - poll until it returns the live URL.
+  Once live, set who can open it with `grid_visibility` - ask the user rather
+  than choosing for them.
 
-**Runtime apps need files and a build.** Folder plugs and `needs:` work from a
-folder with the CLI. Without the CLI, a small text-only runtime app can go
-through `grid_plug` with `artifact_files`; anything larger needs the CLI. In a
-chat-only client with no filesystem, say so plainly, offer a single-page version
-now, or give the user the steps to finish in Claude Code or a terminal. Do not
-tell a chat-only user to run `grid login` inside a sandbox; its sign-in poll
-cannot complete there.
+**Runtime apps need files and a build.** A small text-only runtime app goes
+through `grid_plug` with `artifact_files`. A large one, or one with binary
+assets, is better plugged from a terminal with the CloudGrid command-line tool.
+When that is not an option for the user, say so plainly and offer a
+single-page version now.
 
 **What service type is it?** One of: `node`, `nextjs`, `python`, `static`, `cron`.
 
@@ -139,7 +122,7 @@ my-api/
   services/
     web/
       package.json
-      index.js            # listen on process.env.PORT
+      index.js            # listen on the PORT env var
 ```
 
 ```yaml
@@ -180,9 +163,6 @@ services:
   web:
     type: static
     path: /                   # URL mount: serves the frontend at the root
-    build:
-      command: npm run build
-      output: dist
     depends_on: [api]         # start order; no cron targets, no cycles
   api:
     type: node
@@ -213,7 +193,7 @@ hard-rejects the combination).
 | `pubsub` | Redis broadcast pub/sub | `PUBSUB_REDIS_URL` |
 | `vector` | pgvector on Postgres (embeddings, semantic search) | `VECTOR_PGVECTOR_URL` (+ `PGVECTOR_URL`) |
 | `disk` | persistent FS mount (pins to 1 replica) | `DISK_PATH` |
-| `ai` | AI Gateway via `@cloudgrid-io/runtime` | `RUNTIME_GATEWAY_URL` |
+| `ai` | AI Gateway via the CloudGrid runtime SDK | `RUNTIME_GATEWAY_URL` |
 
 One more exists but is **gated: do not author it yet**:
 
@@ -235,73 +215,52 @@ var LAZILY (inside a getter or handler, never at module top level).
 
 Three things live outside the manifest. Teaching this saves the most confusion.
 
-- **Link identity: `.cloudgrid/link.json`.** The grid and entity id that tie this
-  folder to a grid entity live here, not in `cloudgrid.yaml`. The CLI writes this
-  file when you first plug in or link. Do not hand-author it.
-- **Secrets: `grid secrets set`.** Never put secrets in the manifest. Inside a
-  linked folder the app name is optional (it defaults to the linked entity);
-  pass it first when targeting another app:
-  ```bash
-  grid secrets set STRIPE_KEY=<value>            # linked folder
-  grid secrets set <app-name> STRIPE_KEY=<value> # explicit target
-  ```
-- **Non-secret env vars.** Either the static `env:` block in a service, or:
-  ```bash
-  grid env set <app-name> LOG_LEVEL=info
-  ```
+- **Entity identity.** `grid_plug` returns the entity id that ties the app to
+  its live URL. Keep it and pass it as `target_entity_id` to update the same
+  app; it does not go in `cloudgrid.yaml`.
+- **Secrets.** Never put secrets in the manifest or the code. Per-app secrets
+  are set by the user from the CloudGrid console or command-line tool; the app
+  reads them as env vars.
+- **Non-secret env vars.** Either the static `env:` block in a service, or env
+  vars set by the user the same way as secrets.
   Reserved names you cannot set: `PORT`, `APP_NAME`, `SERVICE_NAME`, `NODE_ENV`,
   `MONGODB_URL`, `REDIS_URL`, `RUNTIME_GATEWAY_URL`, `N8N_WEBHOOK_URL`, and anything
   starting with `CLOUDGRID_`.
 - **No Dockerfile.** Do not write one. The platform generates the container from
   the service `type`.
 
-## Step 5: Run it locally
+## Step 5: Take it live
 
-```bash
-grid dev
-```
+Call `grid_plug` with `artifact_files` (or `html` for a single page).
 
-This runs the app against real grid resources. Confirm it works before you take
-it live.
-
-## Step 6: Take it live
-
-From the project folder:
-
-```bash
-grid plug
-```
-
-Content that exists only in the conversation goes through `grid_plug` instead.
-
-The build is server-side and async. When it lands, confirm the URL opens
-(`grid open --print` / `grid open`) and hand it to the user. That is the whole loop:
-`grid_start` to orient, structure, `grid dev`, plug, live URL.
+The build is server-side and async. Poll `grid_check_deploy` with the entity id
+until it reports success, then hand the live URL to the user. That is the whole
+loop: `grid_start` to orient, structure, plug, live URL.
 
 **Iterating.** To update the live app, edit the source and re-plug the same
-entity: run `grid plug` again in the linked folder, or call `grid_plug` with
-`target_entity_id` for content plugged from the conversation. The `.cloudgrid/link.json` identity means the URL stays the same. For a
-runtime app the rebuild is async; poll `grid_check_deploy` (CLI: `grid status`)
-until it lands, just like the first plug.
+entity: call `grid_plug` with `target_entity_id`, and the URL stays the same.
+`grid_get_app_source` fetches the current HTML when it is not in context. For a
+runtime app the rebuild is async; poll `grid_check_deploy` until it lands, just
+like the first plug.
 
-**If the build fails**, do not guess: `grid_check_deploy` (CLI: `grid status`)
-returns the failure with the build-log tail and a suggested fix. Read the log,
-fix the cause, re-plug. If it fails in a way that looks like a platform bug,
+**If the build fails**, do not guess: `grid_check_deploy` returns the failure
+with the build-log tail and a suggested fix. Read the log, fix the cause,
+re-plug. If it fails in a way that looks like a platform bug,
 offer to report it with `grid_report`, only with the user's consent.
 
 ## Rules and gotchas
 
 - `name`: 2 to 42 chars, lowercase a-z, 0-9, and hyphens; starts and ends with a
-  letter or digit. It becomes part of the app's public `cloudgrid.io` URL.
+  letter or digit. It becomes part of the app's public URL.
 - One service per entity can claim `path: /`. Others use `/api` or `false`
   (internal). Omitting `path` means internal and warns.
-- `node`, `nextjs`, `python` services must listen on `process.env.PORT` (default
-  8080).
-- `nextjs`: set `output: 'standalone'` in `next.config.mjs`.
+- `node`, `nextjs`, `python` services must listen on the port in the `PORT` env
+  var (default 8080).
+- `nextjs`: set `output: 'standalone'` in the Next.js config file.
 - `static`: put `index.html` at the service root. A build step is optional
   (`build.command` + `build.output`).
-- `cron`: `schedule` is required; set `timezone` and `run` (a `job` or an https
-  URL).
+- `cron`: `schedule` is required; set `timezone` and `run` (a `job` or a web
+  address to call).
 - `depends_on` orders sibling services; no cron, no cycles.
 
 ## Full field reference
@@ -312,5 +271,5 @@ a build actually needs it:
 `grid_get_template({kind: "doc", name: "cloudgrid-yaml"})`.
 
 It covers custom domains, health probes, scaling, inter-entity `calls` and
-`callers`, vault mapping, connectors and hooks, agent metadata, and per-service
+`callers`, vault mapping, connectors and triggers, agent metadata, and per-service
 persistence.

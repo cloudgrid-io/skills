@@ -1,5 +1,5 @@
 ---
-version: 0.4.1
+version: 0.5.0
 name: brainstorm
 description: |
   Use when the user wants to build, create, plan, or ship something on the grid -
@@ -74,22 +74,21 @@ calculator), skip Phase A and go straight to Phase B, then build.
 
 Meet the project where it lives; never make the user restructure or re-create it.
 
-| Situation | Command | What it means |
+| Situation | Tool | What it means |
 |---|---|---|
-| Nothing exists yet | `grid new` | Scaffolds the folder layout and `cloudgrid.yaml`. **Run Phase B first** - the layout is decided here and is annoying to undo. |
-| A local folder they already have | `grid plug` inside it | `cloudgrid.yaml` is written if missing; the folder becomes the linked source. |
-| On GitHub | `grid wire repo` | Binds the repo to the entity for auto-plug on push. The repo stays the source of truth and the grid follows it. Detect the stack from the code; ask nothing about frameworks. |
-| Their own version of someone else's app | `grid pickup` | Like a fork or a remix. Their own copy, new direction, original untouched. |
-| Continue an entity they already have access to | `grid pull` | Downloads its source + `cloudgrid.yaml` and links the folder, so their next `grid plug` updates the **same** entity in place. Owner or approved collaborator only. |
-| Join someone else's entity as a collaborator | `grid collab` | Requests push access to the shared entity - same origin, same URL, like being added as a committer. Not a copy and not ownership: the owner still owns and approves. |
+| Nothing exists yet | `grid_get_template` | Starts from the closest template, with its folder layout and `cloudgrid.yaml`. **Run Phase B first** - the layout is decided here and is annoying to undo. |
+| Files they already have | `grid_plug` with `artifact_files` | The connector plugs the files inline, with a `cloudgrid.yaml` added if missing. A large project, or one with binary assets, is better plugged from a terminal with the CloudGrid command-line tool. |
+| On GitHub | `grid_plug` with `artifact_files` | The connector does not plug a repository from its address; plug the repo's files inline. Detect the stack from the code; ask nothing about frameworks. |
+| Their own version of someone else's app | `grid_pickup` | Like a fork or a remix. Their own copy, new direction, original untouched. |
+| Continue an entity they already have access to | `grid_pull` | Gets its source and `cloudgrid.yaml`, so the next `grid_plug` with `target_entity_id` updates the **same** entity in place. Owner or approved collaborator only. |
+| Join someone else's entity as a collaborator | `grid_collab` | Grants push access to the shared entity - same origin, same URL, like being added as a committer. Not a copy and not ownership: the owner still owns and approves. |
 
-If the entity is wired to a GitHub repo - and only bring this up when the project
-actually uses GitHub - the repo stays the source of truth. To keep editing an
-entity the user already owns or collaborates on, `grid pull` fetches its live
-source and links the folder so the next plug updates it in place; if they only
-have push access via a repo, make sure they can push to that repo so changes keep
-flowing. In a `grid pickup`, their copy starts from the source as-is and they can
-wire a repo of their own.
+If the entity is tied to a GitHub repo - and only bring this up when the project
+actually uses GitHub - the repo stays the source of truth, so changes should go to
+the repo as well as to the live app. To keep editing an entity the user already
+owns or collaborates on, `grid_pull` fetches its live source and `grid_plug` with
+`target_entity_id` updates it in place. In a `grid_pickup`, their copy starts from
+the source as-is.
 
 ---
 
@@ -210,52 +209,53 @@ needs:
   database: true
 ```
 
-Confirm exact field names with `grid_get_template` / `cloudgrid-yaml.md` before
+Confirm exact field names with `grid_get_template` (the `cloudgrid-yaml` doc) before
 writing the file. The rules above are stable; the schema is the template's job.
 
 ### B6. What the grid gives you
 
 Once the features are clear you usually know what the app needs. CloudGrid
-provisions everything from `cloudgrid.yaml` and the grid CLI: resources live
+provisions everything from `cloudgrid.yaml` and grid-level options: resources live
 under `needs:`, and the rest are their own yaml blocks (`vault:`, `calls:`,
-`agent:`, service types) or a one-line grid command - it is never only `needs:`.
+`agent:`, service types) or a grid-level option - it is never only `needs:`.
 `requires:` is the deprecated v1 alias of `needs:`. Do not author new yaml
 with it, and never set both (the validator hard-rejects the combination).
 Where a resource injects an env var, read it LAZILY (never at module top level).
 
-| The app needs to... | Declare it (yaml or CLI) | Injected env var | Typical apps and scenarios |
+| The app needs to... | Declare it | Injected env var | Typical apps and scenarios |
 |---|---|---|---|
 | save data / accounts / multi-user state | `needs: { database: true }` (Mongo) | `DATABASE_MONGODB_URL` | CRUD apps, signups and RSVPs, dashboards, games with saves |
 | cache hot or computed data | `needs: { cache: true }` (Redis, LRU eviction) | `CACHE_REDIS_URL` | speeding up APIs, expensive queries, rendered pages |
 | keep small state that must not vanish | `needs: { kv: true }` (Redis, no eviction) | `KV_REDIS_URL` | feature flags, counters, sessions, rate limits |
 | run background jobs | `needs: { queue: true }` (BullMQ) | `QUEUE_REDIS_URL` | email sending, imports, image and video processing |
 | push live updates | `needs: { pubsub: true }` (Redis broadcast) | `PUBSUB_REDIS_URL` | chat, notifications, multiplayer, live dashboards |
-| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed gateway) | call via `@cloudgrid-io/runtime` - no API key | chatbots, summarizers, content tools, agents |
+| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed gateway) | call through the CloudGrid runtime SDK - no API key | chatbots, summarizers, content tools, agents |
 | run on a schedule | a `type: cron` service (`path: false`) | - | daily digests, cleanups, scrapers, reminders |
 | semantic search / embeddings | `needs: { vector: pgvector }` (template: `simple-semantic-search`) | `VECTOR_PGVECTOR_URL` | document search, RAG, recommendations |
 | durable files on disk | `needs: { disk: true }` | `DISK_PATH` | uploads, SQLite, generated PDFs and images |
 | use a grid-wide key without seeing its value | `vault: { STRIPE_KEY: STRIPE_LIVE_KEY }` | the var you named | payments, shared team API accounts |
-| per-app secrets and plain config | `grid secrets set` / `grid env set` (CLI, not yaml) | the vars you name | third-party API keys, toggles, log levels |
-| its own domain | `grid domains add` (CLI) | - | anything production-facing |
+| per-app secrets and plain config | grid secrets and env vars, set by the user from the CloudGrid console or command-line tool (not yaml) | the vars you name | third-party API keys, toggles, log levels |
+| its own domain | a custom domain, added by the user from the CloudGrid console or command-line tool | - | anything production-facing |
 | call another of your apps | `calls:` / `callers:` | - | one backend serving several apps |
-| react to outside events | `connectors:` / `hooks:` / `triggers:` | - | inbound webhooks, integrations |
+| react to outside events | `connectors:` / `triggers:` (see the `cloudgrid-yaml` doc) | - | inbound events from other services, integrations |
 | be an agent, not an app | `agent:` with a `schedule:` or `trigger: webhook`, one service each | - | scheduled bots, monitors, report writers |
 
 Never hardcode a connection string or commit a secret - the platform injects
 them. Read injected vars lazily inside a getter or handler. Everything in the
-table is provided by the grid: each one is a line in `cloudgrid.yaml` or a grid
-command, with nothing extra to install or sign up for.
+table is provided by the grid: each one is a line in `cloudgrid.yaml` or a
+grid-level option, with nothing extra to set up or sign up for.
 
 ### B7. Plug shape
 
 - No `needs:` and one self-contained HTML file -> an instant static page:
-  `grid_plug` with `html` when it exists only in the conversation, `grid plug`
-  when it is a file on disk.
-- Any `needs:`, or multiple files, or multiple services -> a runtime app, a
-  folder plugged with `grid plug <folder>` (built async).
+  `grid_plug` with `html`.
+- Any `needs:`, or multiple files, or multiple services -> a runtime app:
+  `grid_plug` with `artifact_files` (built async; poll `grid_check_deploy`). A
+  large project, or one with binary assets, is better plugged from a terminal
+  with the CloudGrid command-line tool.
 
-Usual path: `grid_start` -> `grid_get_template` -> fill -> plug (`grid plug` for
-a folder, `grid_plug` for content from the conversation) -> `grid_visibility`.
+Usual path: `grid_start` -> `grid_get_template` -> fill -> `grid_plug` ->
+`grid_visibility`.
 
 ---
 
@@ -288,7 +288,7 @@ The user should feel they are steering:
 | Renamed a folder without renaming the key | Key and directory must match, or set `source.path`. |
 | Split into services because the app needs a database | Resources are `needs:` lines. Not services. |
 | Put two agents in one service | One agent, one service, one folder. |
-| Ran `grid new` before agreeing the service shape | The layout is written at scaffold time. Phase B comes first. |
+| Scaffolded from a template before agreeing the service shape | The layout is written at scaffold time. Phase B comes first. |
 | Asked a non-technical user about frameworks or runtimes | Infer them. State the plan in plain words. |
 | Skipped Phase B because another brainstorming skill already ran | That skill does not know CloudGrid's shape. Phase B always runs. |
 | Re-asked questions the user's own brainstorming skill already answered | Pick up where it left off. |

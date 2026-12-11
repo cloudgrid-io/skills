@@ -1,8 +1,8 @@
 {
   "name": "cloudgrid",
   "displayName": "CloudGrid",
-  "version": "0.15.4",
-  "description": "Plug apps and pages into CloudGrid from Claude Code: a project folder goes live through the grid CLI, content from the conversation goes live through the CloudGrid connector. Apps get managed MongoDB, Redis, pgvector, persistent disk, and an AI gateway that needs no API key.",
+  "version": "0.15.5",
+  "description": "Plug apps and pages into CloudGrid through the CloudGrid connector: one page goes live from the conversation, a multi-file app goes live from inline files. Apps get managed MongoDB, Redis, pgvector, persistent disk, and an AI gateway that needs no API key.",
   "keywords": [
     "cloudgrid",
     "app",
@@ -20,7 +20,6 @@
   ],
   "author": {
     "name": "CloudGrid",
-    "email": "support@cloudgrid.io",
     "url": "https://cloudgrid.io"
   },
   "homepage": "https://cloudgrid.io",

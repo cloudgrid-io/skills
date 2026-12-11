@@ -149,8 +149,8 @@ if (blockCount === 0) fail("(corpus)", "no yaml blocks found at all — extracti
 // ---------------------------------------------------------------------------
 const CONTRACTS = [
   // file, must-contain (string or regex), why
-  ["plugins/cloudgrid/skills/build/SKILL.md", "brew install cloudgrid-io/tap/grid", "CLI install command shown to the user (skills#170)"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", /grid plug <folder>/, "files on disk route to the CLI (skills#170)"],
+  ["plugins/cloudgrid/skills/build/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
+  ["plugins/cloudgrid/skills/build/SKILL.md", /CloudGrid command-line tool/, "large projects: point to the terminal tool, with no command text (skills#204)"],
   ["plugins/cloudgrid/skills/build/SKILL.md", /Runtime apps need files and a build/i, "chat-only guard: no runtime build without files"],
   ["plugins/cloudgrid/skills/build/SKILL.md", /grid_check_deploy/, "failure branch — read the build log, don't guess"],
   ["plugins/cloudgrid/skills/build/SKILL.md", /inside: private\|spaces\|grid/, "visibility vocab accuracy (two-axis model: inside/outside axes; authenticated retired)"],
@@ -158,11 +158,9 @@ const CONTRACTS = [
   ["plugins/cloudgrid/skills/brainstorm/SKILL.md", /A resource is never a service/, "the #2 agent mistake"],
   ["plugins/cloudgrid/skills/brainstorm/SKILL.md", /Say "plug", not "deploy"/, "voice rule with fixed go-live labels"],
   ["project-skills/sites/SKILL.md", "npx -y @cloudgrid-io/cli@latest", "stale-CLI guard"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", "npm install -g @cloudgrid-io/cli", "CLI install command shown to the user (skills#170)"],
+  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_visibility/, "account actions route to the connector (skills#170)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_start/, "orientation must route through grid_start"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", /need `grid` 0\.25\.0\s+or later/, "minimum CLI for page re-plug, page visibility and folder app plugs (skills#178)"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /need `grid` 0\.25\.0\s+or later/, "minimum CLI for page re-plug, page visibility and folder app plugs (skills#178)"],
 ];
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);
@@ -175,9 +173,11 @@ const BANNED = [
   [/grid_set_sharing|grid_deploy\b|grid_fork|grid_remix|grid_download|gridctl/, "retired tool/verb names"],
   [/npx -y @cloudgrid-io\/cli(?!@latest)[ `]/, "npx without @latest (cached-stale footgun)"],
 ];
-// The plugin skills use an installed `grid` CLI, which the user installs; they
-// never run the CLI through a package launcher (skills#170). The project-scoped
-// sites skill is written by `grid agent` and keeps its own guidance.
+// The plugin skills work through the connector's tools only, and their text
+// meets the Claude plugin directory's text rules (skills#204): no commands,
+// package manager names, install steps, variables, settings or agent file
+// names, or web addresses. The project-scoped sites skill is written by
+// `grid agent` and keeps its own guidance.
 const PLUGIN_BANNED = [
   [/npx -y @cloudgrid-io\/cli/, "package-launcher CLI fallback (the user installs grid)"],
   [/EXTREMELY_IMPORTANT|Minimize questions|Don't ask where to host/i, "coercive routing text"],
@@ -185,7 +185,14 @@ const PLUGIN_BANNED = [
   [/\u2014/, "em dash (voice rules)"],
   // CLI 0.24 workarounds that 0.25.0 makes wrong (skills#178).
   [/cannot change a page's visibility|makes a new link|treats the folder as a\s+one-page site/, "CLI 0.24 workaround (fixed in 0.25.0)"],
+  [/`grid [a-z]|\b(npx|npm|pnpm|yarn|brew|curl|wget)\b|install|download|https?:|www\.|\$[A-Z{]|\.mcp\.json|CLAUDE\.md|AGENTS\.md|settings\.json|SessionStart|PreToolUse|--allowed|&#/i, "directory text rules: command, package manager, install step, variable, settings or agent file, or address (skills#204)"],
 ];
+// The plugin README is scanned by the directory too.
+{
+  const text = read("plugins/cloudgrid/README.md");
+  const m = text.match(PLUGIN_BANNED[PLUGIN_BANNED.length - 1][0]);
+  if (m) fail("plugins/cloudgrid/README.md", `banned pattern (directory text rules): '${m[0]}'`);
+}
 for (const file of YAML_SOURCES.filter((f) => f.startsWith("plugins/"))) {
   const text = read(file);
   for (const [re, why] of PLUGIN_BANNED) {
