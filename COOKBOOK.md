@@ -50,10 +50,6 @@ HTML file or describe what you want and it publishes a public URL. Publishing
 needs a CloudGrid account: sign in first with
 `npx -y @cloudgrid-io/cli@latest login` or the `grid_login` MCP tool. Signed out, `grid_plug` returns `needs_auth` and publishes nothing.
 
-An anonymous page made earlier still works two ways: re-plug it in place with
-its `owner_token`, or sign in and claim it into your grid with its
-`claim_token`.
-
 ## Ship an existing directory
 
 From the project directory (must have a `cloudgrid.yaml`):
