@@ -1,7 +1,7 @@
 {
   "name": "cloudgrid",
   "displayName": "CloudGrid",
-  "version": "0.15.5",
+  "version": "0.15.6",
   "description": "Plug apps and pages into CloudGrid through the CloudGrid connector: one page goes live from the conversation, a multi-file app goes live from inline files. Apps get managed MongoDB, Redis, pgvector, persistent disk, and an AI gateway that needs no API key.",
   "keywords": [
     "cloudgrid",
@@ -23,11 +23,6 @@
     "url": "https://cloudgrid.io"
   },
   "homepage": "https://cloudgrid.io",
-  "repository": "https://github.com/cloudgrid-io/skills",
-  "documentationUrl": "https://docs.cloudgrid.io",
-  "supportUrl": "https://cloudgrid.io/contact",
-  "privacyPolicyUrl": "https://cloudgrid.io/privacy",
-  "termsOfServiceUrl": "https://cloudgrid.io/terms",
   "license": "MIT",
   "mcpServers": {
     "cloudgrid": {

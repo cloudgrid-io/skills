@@ -1,5 +1,5 @@
 ---
-version: 0.4.0
+version: 0.4.1
 name: build
 description: |
   Use when the user wants to create, build, scaffold, or put live an app, web
@@ -18,8 +18,8 @@ description: |
 
 This skill takes a request from idea to a live URL on CloudGrid. The app runs
 on the grid with the infrastructure it declares (managed database, cache, disk,
-an AI gateway with no API key), in any language or stack, with no Dockerfile or
-Kubernetes to write.
+an AI gateway with no API key), in any language or stack, with no container file
+or Kubernetes to write.
 
 Every step goes through the CloudGrid connector's `grid_*` tools (`grid_start`,
 `grid_plug`, and the others).
@@ -121,7 +121,6 @@ my-api/
   cloudgrid.yaml
   services/
     web/
-      package.json
       index.js            # listen on the PORT env var
 ```
 
@@ -150,10 +149,8 @@ my-app/
   cloudgrid.yaml
   services/
     web/                      # frontend
-      package.json
       index.html
     api/                      # backend
-      package.json
       src/index.js
 ```
 
@@ -223,10 +220,10 @@ Three things live outside the manifest. Teaching this saves the most confusion.
   reads them as env vars.
 - **Non-secret env vars.** Either the static `env:` block in a service, or env
   vars set by the user the same way as secrets.
-  Reserved names you cannot set: `PORT`, `APP_NAME`, `SERVICE_NAME`, `NODE_ENV`,
-  `MONGODB_URL`, `REDIS_URL`, `RUNTIME_GATEWAY_URL`, `N8N_WEBHOOK_URL`, and anything
-  starting with `CLOUDGRID_`.
-- **No Dockerfile.** Do not write one. The platform generates the container from
+  The platform sets the port, the app and service names, the runtime mode and
+  the injected connection details; those names, and any name starting with
+  `CLOUDGRID_`, cannot be set.
+- **No container file.** Do not write one. The platform generates the container from
   the service `type`.
 
 ## Step 5: Take it live
@@ -256,7 +253,7 @@ offer to report it with `grid_report`, only with the user's consent.
   (internal). Omitting `path` means internal and warns.
 - `node`, `nextjs`, `python` services must listen on the port in the `PORT` env
   var (default 8080).
-- `nextjs`: set `output: 'standalone'` in the Next.js config file.
+- `nextjs`: build with Next.js `output: 'standalone'`.
 - `static`: put `index.html` at the service root. A build step is optional
   (`build.command` + `build.output`).
 - `cron`: `schedule` is required; set `timezone` and `run` (a `job` or a web
