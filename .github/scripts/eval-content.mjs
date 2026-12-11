@@ -185,13 +185,23 @@ const PLUGIN_BANNED = [
   [/\u2014/, "em dash (voice rules)"],
   // CLI 0.24 workarounds that 0.25.0 makes wrong (skills#178).
   [/cannot change a page's visibility|makes a new link|treats the folder as a\s+one-page site/, "CLI 0.24 workaround (fixed in 0.25.0)"],
-  [/`grid [a-z]|\b(npx|npm|pnpm|yarn|brew|curl|wget)\b|install|download|https?:|www\.|\$[A-Z{]|\.mcp\.json|CLAUDE\.md|AGENTS\.md|settings\.json|SessionStart|PreToolUse|--allowed|&#/i, "directory text rules: command, package manager, install step, variable, settings or agent file, or address (skills#204)"],
+  [/`grid [a-z]|\b(npx|npm|pnpm|yarn|brew|curl|wget)\b|install|download|https?:|www\.|\$[A-Z{]|\.mcp\.json|CLAUDE\.md|AGENTS\.md|settings\.json|SessionStart|PreToolUse|--allowed|&#|package\.json|Dockerfile|_webhook|config file/i, "directory text rules: command, package manager, install step, variable, settings or agent file, or address (skills#204)"],
 ];
 // The plugin README is scanned by the directory too.
 {
   const text = read("plugins/cloudgrid/README.md");
   const m = text.match(PLUGIN_BANNED[PLUGIN_BANNED.length - 1][0]);
   if (m) fail("plugins/cloudgrid/README.md", `banned pattern (directory text rules): '${m[0]}'`);
+}
+// The directory accepts web addresses in plugin.json only in link fields
+// (homepage, url); any other field with an address is refused (skills#204).
+for (const file of ["plugins/cloudgrid/.claude-plugin/plugin.json", "plugins/cloudgrid/.cursor-plugin/plugin.json"]) {
+  const walk = (v, key) => {
+    if (typeof v === "string") {
+      if (/https?:|www\.|@[a-z0-9-]+\./i.test(v) && !["homepage", "url"].includes(key)) fail(file, `web address outside a link field: '${key}'`);
+    } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, Array.isArray(v) ? key : k);
+  };
+  walk(JSON.parse(read(file)), "");
 }
 for (const file of YAML_SOURCES.filter((f) => f.startsWith("plugins/"))) {
   const text = read(file);
