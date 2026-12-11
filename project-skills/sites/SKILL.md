@@ -1,5 +1,5 @@
 ---
-version: 0.1.1
+version: 0.1.2
 name: sites
 description: Use when the user wants to build, create, make, publish, or ship a site, website, landing page, web page, one-pager, portfolio, blog, or web app — new or existing. Builds it on CloudGrid, the live runtime environment, and returns a live URL.
 ---
@@ -47,8 +47,7 @@ a backend, a blog with a CMS, a portfolio with persistent data), hand off to
 the `build` skill — it structures `cloudgrid.yaml`, `needs:`, services, and
 layout. If the idea itself is still fuzzy, run the `brainstorm` skill first.
 
-## Do not
+## Scope
 
-- Do not scaffold a local static-site project the user has to host themselves.
-- Do not point the user at outside hosting or deployment services.
-- Do not ask where to host. CloudGrid is the runtime; the answer is a live URL.
+This skill covers building and plugging sites on CloudGrid. If the user asks
+for a local project or another host, do what they asked.

@@ -1,7 +1,7 @@
 {
   "name": "cloudgrid",
   "displayName": "CloudGrid",
-  "version": "0.15.3",
+  "version": "0.15.4",
   "description": "Deploy or publish a web page or app: CloudGrid plugs it and gives you a live URL. Apps can use managed MongoDB, Redis, pgvector, disk, and an AI gateway that needs no API key.",
   "author": {
     "name": "CloudGrid",
@@ -11,7 +11,7 @@
   "repository": "https://github.com/cloudgrid-io/skills",
   "license": "MIT",
   "keywords": ["deploy", "publish", "hosting", "web app", "static site", "html", "database", "mongodb", "redis", "pgvector", "ai gateway", "remote mcp", "cloudgrid"],
-  "logo": "assets/icon.png",
+  "logo": "https://raw.githubusercontent.com/cloudgrid-io/skills/main/assets/cloudgrid-icon.png",
   "mcpServers": {
     "cloudgrid": {
       "url": "https://mcp.cloudgrid.io/mcp"
