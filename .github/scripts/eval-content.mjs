@@ -147,6 +147,11 @@ if (blockCount === 0) fail("(corpus)", "no yaml blocks found at all — extracti
 // 2. Load-bearing teaching lines. Each maps to a real failure seen in the
 //    field or in review; losing one silently re-arms that failure.
 // ---------------------------------------------------------------------------
+// Matched across line wraps: the sentence may break anywhere in the markdown.
+const NEW_PLUG_SENTENCE = new RegExp(
+  "Everyone in <grid> can see it; say if you want it private or shared by link."
+    .split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"),
+);
 const CONTRACTS = [
   // file, must-contain (string or regex), why
   ["plugins/cloudgrid/skills/build/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
@@ -161,11 +166,26 @@ const CONTRACTS = [
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_visibility/, "account actions route to the connector (skills#170)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_start/, "orientation must route through grid_start"],
+  // A new plug keeps the server default (everyone in the grid, nothing outside
+  // it); the agent says so and changes it only when the user asks. Team members
+  // did not see each other's new apps while the agent narrowed every new plug.
+  ["plugins/cloudgrid/skills/build/SKILL.md", NEW_PLUG_SENTENCE, "a new plug keeps the whole-grid default and says so"],
+  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NEW_PLUG_SENTENCE, "a new plug keeps the whole-grid default and says so"],
+  ["workflows/docs-app.md", NEW_PLUG_SENTENCE, "a new plug keeps the whole-grid default and says so"],
+  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_visibility` only when the user asks/, "visibility changes only when the user asks"],
 ];
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);
   const hit = typeof needle === "string" ? text.includes(needle) : needle.test(text);
   if (!hit) fail(file, `missing load-bearing line (${why}): ${needle}`);
+}
+
+// No text tells the agent to ask about visibility on every new plug, or to
+// narrow a new plug to private on its own.
+const ASK_EVERY_PLUG = /asks? who should see it|ASK the user who should|most private option|Do not pick the visibility for them|ask the user rather\s+than choosing/i;
+for (const file of [...YAML_SOURCES, "workflows/docs-app.md", "evals/scenarios.md"]) {
+  const m = read(file).match(ASK_EVERY_PLUG);
+  if (m) fail(file, `banned pattern (asks about visibility on every new plug): '${m[0]}'`);
 }
 
 // Negative contracts: retired names must not return in any skill.

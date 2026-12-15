@@ -1,5 +1,5 @@
 ---
-version: 0.5.0
+version: 0.5.1
 name: brainstorm
 description: |
   Use when the user wants to build, create, plan, or ship something on the grid -
@@ -254,8 +254,8 @@ grid-level option, with nothing extra to set up or sign up for.
   large project, or one with binary assets, is better plugged from a terminal
   with the CloudGrid command-line tool.
 
-Usual path: `grid_start` -> `grid_get_template` -> fill -> `grid_plug` ->
-`grid_visibility`.
+Usual path: `grid_start` -> `grid_get_template` -> fill -> `grid_plug` -> the
+live URL (`grid_visibility` only when the user asks for another audience).
 
 ---
 

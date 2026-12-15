@@ -1,5 +1,5 @@
 ---
-version: 0.3.0
+version: 0.3.1
 name: using-cloudgrid
 description: Use when the user asks to put an app, page, game, dashboard, or tool live at a public URL on CloudGrid, to give it a database, cache, disk, or AI model, or to change who can see an app on their grid. Explains what CloudGrid does and which CloudGrid connector tool serves which request.
 ---
@@ -72,7 +72,9 @@ A single page (a landing page, a poster, a quick tool) skips this. The
    `artifact_files`. Plugging again with `target_entity_id` updates it in place
    and keeps its URL. A runtime build is asynchronous; poll `grid_check_deploy`
    with its entity id until it reports success.
-6. **Share.** Ask who should see it, then set it with `grid_visibility`.
+6. **Share.** A new plug is visible to everyone in its grid, nobody outside
+   it. Say so: "Everyone in <grid> can see it; say if you want it private or shared by link."
+   Call `grid_visibility` only when the user asks for another audience.
    Return the live URL.
 
 ## Notes
