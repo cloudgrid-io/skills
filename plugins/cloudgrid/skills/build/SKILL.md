@@ -63,9 +63,11 @@ Two questions decide everything that follows.
   prototype that runs in the browser) is fastest as an **inspiration**: plug it
   with `grid_plug` and the inline `html` param. It goes live in seconds; do not
   add a `cloudgrid.yaml` or a `services/` folder for it. A new plug keeps the
-  default: everyone in the grid can open it, nobody outside it. Say so
-  ("Everyone in <grid> can see it; say if you want it private or shared by
-  link.") and change it with `grid_visibility` only when the user asks
+  grid's default, usually everyone in the grid and nobody outside it (a grid
+  with a default space narrows it to that space). Say who can open it as the
+  plug result reports it, in the words the result gives (whole grid:
+  "Everyone in <grid> can see it; say if you want it private or shared by
+  link."), and change it with `grid_visibility` only when the user asks
   (private, grid, or link - anyone with the
   link; add require_signin for signed-in accounts only, or indexed to be
   findable by search engines. Finer control: the inside/outside axes -

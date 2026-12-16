@@ -72,9 +72,12 @@ A single page (a landing page, a poster, a quick tool) skips this. The
    `artifact_files`. Plugging again with `target_entity_id` updates it in place
    and keeps its URL. A runtime build is asynchronous; poll `grid_check_deploy`
    with its entity id until it reports success.
-6. **Share.** A new plug is visible to everyone in its grid, nobody outside
-   it. Say so: "Everyone in <grid> can see it; say if you want it private or shared by link."
-   Call `grid_visibility` only when the user asks for another audience.
+6. **Share.** A new plug keeps its grid's default, usually everyone in the
+   grid and nobody outside it (a grid with a default space narrows it to that
+   space). Say who can open it as the plug result reports it, in the words the
+   result gives (whole grid: "Everyone in <grid> can see it; say if you want it
+   private or shared by link."). Call `grid_visibility` only when the user asks
+   for another audience.
    Return the live URL.
 
 ## Notes
