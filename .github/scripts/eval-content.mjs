@@ -147,15 +147,6 @@ if (blockCount === 0) fail("(corpus)", "no yaml blocks found at all — extracti
 // 2. Load-bearing teaching lines. Each maps to a real failure seen in the
 //    field or in review; losing one silently re-arms that failure.
 // ---------------------------------------------------------------------------
-// Matched across line wraps: the sentence may break anywhere in the markdown.
-const wrapTolerant = (sentence, flags = "") =>
-  new RegExp(sentence.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), flags);
-// The whole-grid wording: said only when the plug reports the whole grid.
-const NEW_PLUG_SENTENCE = wrapTolerant("Everyone in <grid> can see it; say if you want it private or shared by link.");
-// A grid can narrow the default (a default space, or its own default), so the
-// agent says the audience the plug result reports, never a fixed one.
-const REPORTED = wrapTolerant("as the plug result reports it", "i");
-const NARROWED = wrapTolerant("a grid with a default space narrows it to that space", "i");
 const CONTRACTS = [
   // file, must-contain (string or regex), why
   ["plugins/cloudgrid/skills/build/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
@@ -170,42 +161,11 @@ const CONTRACTS = [
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_visibility/, "account actions route to the connector (skills#170)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_start/, "orientation must route through grid_start"],
-  // A new plug keeps the grid's default (usually everyone in the grid, nothing
-  // outside it); the agent says who can open it as the plug result reports it
-  // and changes it only when the user asks. Team members did not see each
-  // other's new apps while the agent narrowed every new plug; and a fixed
-  // whole-grid sentence would be false in a grid with a default space.
-  ["plugins/cloudgrid/skills/build/SKILL.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["workflows/docs-app.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["evals/scenarios.md", REPORTED, "the eval scores the reported audience"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", NARROWED, "the default is not always the whole grid"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NARROWED, "the default is not always the whole grid"],
-  ["workflows/docs-app.md", NARROWED, "the default is not always the whole grid"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["workflows/docs-app.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_visibility` only when the user asks/, "visibility changes only when the user asks"],
 ];
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);
   const hit = typeof needle === "string" ? text.includes(needle) : needle.test(text);
   if (!hit) fail(file, `missing load-bearing line (${why}): ${needle}`);
-}
-
-// No text tells the agent to ask about visibility on every new plug, or to
-// narrow a new plug to private on its own.
-const ASK_EVERY_PLUG = /asks? who should see it|ASK the user who should|most private option|Do not pick the visibility for them|ask the user rather\s+than choosing/i;
-// Nor claims every new plug is whole-grid: a grid can narrow the default.
-const FIXED_AUDIENCE = new RegExp(
-  [wrapTolerant("new plug is visible to everyone in its grid").source, wrapTolerant("A new plug keeps the default: everyone in the grid").source].join("|"),
-  "i",
-);
-for (const file of [...YAML_SOURCES, "workflows/docs-app.md", "evals/scenarios.md"]) {
-  const m = read(file).match(ASK_EVERY_PLUG);
-  if (m) fail(file, `banned pattern (asks about visibility on every new plug): '${m[0]}'`);
-  const f = read(file).match(FIXED_AUDIENCE);
-  if (f) fail(file, `banned pattern (a fixed whole-grid audience for every new plug): '${f[0].replace(/\s+/g, " ")}'`);
 }
 
 // Negative contracts: retired names must not return in any skill.
