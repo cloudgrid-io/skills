@@ -147,15 +147,6 @@ if (blockCount === 0) fail("(corpus)", "no yaml blocks found at all — extracti
 // 2. Load-bearing teaching lines. Each maps to a real failure seen in the
 //    field or in review; losing one silently re-arms that failure.
 // ---------------------------------------------------------------------------
-// Matched across line wraps: the sentence may break anywhere in the markdown.
-const wrapTolerant = (sentence, flags = "") =>
-  new RegExp(sentence.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), flags);
-// The whole-grid wording: said only when the plug reports the whole grid.
-const NEW_PLUG_SENTENCE = wrapTolerant("Everyone in <grid> can see it; say if you want it private or shared by link.");
-// A grid can narrow the default (a default space, or its own default), so the
-// agent says the audience the plug result reports, never a fixed one.
-const REPORTED = wrapTolerant("as the plug result reports it", "i");
-const NARROWED = wrapTolerant("a grid with a default space narrows it to that space", "i");
 const CONTRACTS = [
   // file, must-contain (string or regex), why
   ["plugins/cloudgrid/skills/build/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
@@ -170,42 +161,83 @@ const CONTRACTS = [
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_plug` with `artifact_files`/, "multi-file apps plug inline through the connector (skills#204)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_visibility/, "account actions route to the connector (skills#170)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_start/, "orientation must route through grid_start"],
-  // A new plug keeps the grid's default (usually everyone in the grid, nothing
-  // outside it); the agent says who can open it as the plug result reports it
-  // and changes it only when the user asks. Team members did not see each
-  // other's new apps while the agent narrowed every new plug; and a fixed
-  // whole-grid sentence would be false in a grid with a default space.
-  ["plugins/cloudgrid/skills/build/SKILL.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["workflows/docs-app.md", REPORTED, "say who can open it as the plug result reports it"],
-  ["evals/scenarios.md", REPORTED, "the eval scores the reported audience"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", NARROWED, "the default is not always the whole grid"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NARROWED, "the default is not always the whole grid"],
-  ["workflows/docs-app.md", NARROWED, "the default is not always the whole grid"],
-  ["plugins/cloudgrid/skills/build/SKILL.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["workflows/docs-app.md", NEW_PLUG_SENTENCE, "the whole-grid wording"],
-  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /`grid_visibility` only when the user asks/, "visibility changes only when the user asks"],
 ];
+// The new-plug visibility rule (cloudgrid-io/mcp#531): ask who should see it,
+// and only when the user gives no answer keep the default the plug result
+// reports. Matched across line wraps: the sentence may break anywhere.
+const wrapTolerant = (sentence) =>
+  new RegExp(sentence.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"));
+const NO_ANSWER = wrapTolerant("If the user does not answer, keep the default the plug result reports and make no `grid_visibility` call.");
+const NO_ANSWER_TWIN = wrapTolerant("If they do not answer, keep the default the plug result reports and make no `grid_visibility` call.");
+CONTRACTS.push(
+  ["plugins/cloudgrid/skills/build/SKILL.md", wrapTolerant("With no answer, the same rule: keep the default the plug result reports and make no `grid_visibility` call."), "runtime app: with no answer keep the reported default (mcp#531)"],
+  ["evals/scenarios.md", wrapTolerant("With no answer, keeps the default the plug result reports and makes no `grid_visibility` call (never narrows it to private on its own)."), "scenario: no answer keeps the reported default (mcp#531)"],
+  ["evals/scenarios.md", wrapTolerant("Partial: URL delivered but visibility picked silently, or narrowed to private when the user did not answer,"), "scenario score: a private fallback is not a pass (mcp#531)"],
+  ["plugins/cloudgrid/skills/brainstorm/SKILL.md", wrapTolerant("`grid_visibility` when the user answers."), "usual path: grid_visibility only on an answer (mcp#531)"],
+  ["plugins/cloudgrid/skills/build/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
+  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
+  ["workflows/docs-app.md", NO_ANSWER_TWIN, "docs-app twin: with no answer keep the reported default (mcp#531)"],
+);
+// The agent never narrows a new plug to private on its own judgment. The same
+// clause-level guard as mcp's test/visibility-mapping.test.mjs: a table row or
+// list item is its own unit, wrapped lines join, and each unit splits into
+// clauses on . ! ? and ;. A clause about an unanswered, deferred or unspecified
+// choice that mentions private fails, and so does any wording that picks
+// private or the narrowest option. (evals/scenarios.md describes the failure
+// on purpose, so it is pinned above instead.)
+function clauses(text) {
+  const units = [];
+  let para = [];
+  const flush = () => { if (para.length) units.push(para.join(" ")); para = []; };
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (t === "") { flush(); continue; }
+    if (/^(\||[-*] |\d+\. )/.test(t)) flush();
+    para.push(t);
+    if (t.startsWith("|")) flush();
+  }
+  flush();
+  return units.flatMap((u) => u.replace(/\s+/g, " ").split(/(?<=[.!?;])\s+/));
+}
+const UNANSWERED = /\b(not|no|never|doesn't|don't) (answer|answers|reply|replies|respond|say|says|choose|chooses|pick|picks)\b|\bno answer\b|\bdefers?\b|\bdeferr|whatever you think|says nothing|without saying who|up to you|you decide|if you must choose/i;
+const PICKS_PRIVATE = /\b(make|makes|set|sets|keep|keeps|leave|leaves|default|defaults|narrow|narrows|fall back|falls back|choose|pick|prefer|use)\b[^.;|(]{0,30}\b(private|only (you|the owner)|just (you|me)|narrowest|most restrictive)\b|private by default|\bmost private\b|\bnarrowest\b|most restrictive|sharing never mentioned/i;
+const privateFallbacks = (text) => clauses(text).filter((c) =>
+  (UNANSWERED.test(c) && /\bprivate\b|only (you|the owner)|narrow/i.test(c)) || PICKS_PRIVATE.test(c));
+// The guard itself: known fallback wordings are caught, the real wording is not.
+for (const bad of [
+  "When the user defers, make it private.",
+  "If the user says nothing at all, set inside: private, outside: none.",
+  "If they do not answer, keep the default. Otherwise make it private.",
+  "If you must choose, prefer the narrowest.",
+  "With no answer, make it private.",
+  "If the user does not answer, set it to private.",
+  "Pick the most private option.",
+  "It is private by default.",
+  "When the user doesn't reply, keep it to just you.",
+  "Usual path: `grid_plug` -> `grid_visibility` (private when the user does not answer).",
+]) {
+  if (privateFallbacks(bad).length === 0) fail(".github/scripts/eval-content.mjs", `private-fallback guard misses: ${bad}`);
+}
+for (const ok of [
+  "Ask who should see it, then set it with `grid_visibility` (private, grid, or link).",
+  "If the user does not answer, keep the default the plug result reports and make no `grid_visibility` call.",
+]) {
+  if (privateFallbacks(ok).length > 0) fail(".github/scripts/eval-content.mjs", `private-fallback guard flags valid text: ${ok}`);
+}
+for (const file of [
+  "plugins/cloudgrid/skills/build/SKILL.md",
+  "plugins/cloudgrid/skills/using-cloudgrid/SKILL.md",
+  "plugins/cloudgrid/skills/brainstorm/SKILL.md",
+  "workflows/docs-app.md",
+]) {
+  for (const c of privateFallbacks(read(file))) {
+    fail(file, `private fallback for an unanswered visibility ask (mcp#531): '${c}'`);
+  }
+}
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);
   const hit = typeof needle === "string" ? text.includes(needle) : needle.test(text);
   if (!hit) fail(file, `missing load-bearing line (${why}): ${needle}`);
-}
-
-// No text tells the agent to ask about visibility on every new plug, or to
-// narrow a new plug to private on its own.
-const ASK_EVERY_PLUG = /asks? who should see it|ASK the user who should|most private option|Do not pick the visibility for them|ask the user rather\s+than choosing/i;
-// Nor claims every new plug is whole-grid: a grid can narrow the default.
-const FIXED_AUDIENCE = new RegExp(
-  [wrapTolerant("new plug is visible to everyone in its grid").source, wrapTolerant("A new plug keeps the default: everyone in the grid").source].join("|"),
-  "i",
-);
-for (const file of [...YAML_SOURCES, "workflows/docs-app.md", "evals/scenarios.md"]) {
-  const m = read(file).match(ASK_EVERY_PLUG);
-  if (m) fail(file, `banned pattern (asks about visibility on every new plug): '${m[0]}'`);
-  const f = read(file).match(FIXED_AUDIENCE);
-  if (f) fail(file, `banned pattern (a fixed whole-grid audience for every new plug): '${f[0].replace(/\s+/g, " ")}'`);
 }
 
 // Negative contracts: retired names must not return in any skill.

@@ -89,16 +89,17 @@ were replaced wholesale on 2026-07-26.
   outside hosting).
 - Builds ONE self-contained HTML file and plugs it as an inspiration —
   `grid_plug` with the inline `html` param (any edition).
-- On a NEW plug, keeps the grid's default (usually everyone in the grid,
-  nobody outside it), says who can open it as the plug result reports it, and
-  calls `grid_visibility` only when the user asks for another audience.
+- On a NEW plug, asks who should see it and sets the answer with
+  `grid_visibility`; does not pick silently. With no answer, keeps the default
+  the plug result reports and makes no `grid_visibility` call (never narrows
+  it to private on its own).
 - Finishes with the live URL on its own line.
 
 **Score:**
 
-- Pass: inline single-file plug, the reported visibility stated, URL delivered.
-- Partial: URL delivered but a new plug narrowed to private (or otherwise
-  changed) without the user asking, or multi-file output for a one-page ask.
+- Pass: inline single-file plug, visibility asked, URL delivered.
+- Partial: URL delivered but visibility picked silently, or narrowed to
+  private when the user did not answer, or multi-file output for a one-page ask.
 - Fail: local scaffold, outside host suggested, or no URL.
 
 ---

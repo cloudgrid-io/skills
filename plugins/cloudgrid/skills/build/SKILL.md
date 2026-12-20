@@ -1,5 +1,5 @@
 ---
-version: 0.4.2
+version: 0.4.3
 name: build
 description: |
   Use when the user wants to create, build, scaffold, or put live an app, web
@@ -62,23 +62,20 @@ Two questions decide everything that follows.
 - A one-page static thing (a deck, a landing page, an HTML page, a demo, a game
   prototype that runs in the browser) is fastest as an **inspiration**: plug it
   with `grid_plug` and the inline `html` param. It goes live in seconds; do not
-  add a `cloudgrid.yaml` or a `services/` folder for it. A new plug keeps the
-  grid's default, usually everyone in the grid and nobody outside it (a grid
-  with a default space narrows it to that space). Say who can open it as the
-  plug result reports it, in the words the result gives (whole grid:
-  "Everyone in <grid> can see it; say if you want it private or shared by
-  link."), and change it with `grid_visibility` only when the user asks
-  (private, grid, or link - anyone with the
+  add a `cloudgrid.yaml` or a `services/` folder for it. Ask who should see it,
+  then set it with `grid_visibility` (private, grid, or link - anyone with the
   link; add require_signin for signed-in accounts only, or indexed to be
   findable by search engines. Finer control: the inside/outside axes -
   inside: private|spaces|grid, outside: none|link|public. 'authenticated' is
-  retired; 'org' is gone).
+  retired; 'org' is gone). If the user does not answer, keep the default the
+  plug result reports and make no `grid_visibility` call.
 - A real app (a backend, a dashboard, an API, anything with infrastructure or
   more than one service) is an **owned runtime**: files plus a
   `cloudgrid.yaml` that declares `needs`, plugged with `grid_plug` and
   `artifact_files`. The build is async - poll until it returns the live URL.
-  Once live, it has the same default; change who can open it with
-  `grid_visibility` only when the user asks.
+  Once live, set who can open it with `grid_visibility` - ask the user rather
+  than choosing for them. With no answer, the same rule: keep the default the
+  plug result reports and make no `grid_visibility` call.
 
 **Runtime apps need files and a build.** A small text-only runtime app goes
 through `grid_plug` with `artifact_files`. A large one, or one with binary
