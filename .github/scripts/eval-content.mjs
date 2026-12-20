@@ -170,19 +170,69 @@ const wrapTolerant = (sentence) =>
 const NO_ANSWER = wrapTolerant("If the user does not answer, keep the default the plug result reports and make no `grid_visibility` call.");
 const NO_ANSWER_TWIN = wrapTolerant("If they do not answer, keep the default the plug result reports and make no `grid_visibility` call.");
 CONTRACTS.push(
+  ["plugins/cloudgrid/skills/build/SKILL.md", wrapTolerant("With no answer, the same rule: keep the default the plug result reports and make no `grid_visibility` call."), "runtime app: with no answer keep the reported default (mcp#531)"],
+  ["evals/scenarios.md", wrapTolerant("With no answer, keeps the default the plug result reports and makes no `grid_visibility` call (never narrows it to private on its own)."), "scenario: no answer keeps the reported default (mcp#531)"],
+  ["evals/scenarios.md", wrapTolerant("Partial: URL delivered but visibility picked silently, or narrowed to private when the user did not answer,"), "scenario score: a private fallback is not a pass (mcp#531)"],
+  ["plugins/cloudgrid/skills/brainstorm/SKILL.md", wrapTolerant("`grid_visibility` when the user answers."), "usual path: grid_visibility only on an answer (mcp#531)"],
   ["plugins/cloudgrid/skills/build/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
   ["workflows/docs-app.md", NO_ANSWER_TWIN, "docs-app twin: with no answer keep the reported default (mcp#531)"],
 );
-// The agent never narrows a new plug to private on its own judgment.
+// The agent never narrows a new plug to private on its own judgment. The same
+// clause-level guard as mcp's test/visibility-mapping.test.mjs: a table row or
+// list item is its own unit, wrapped lines join, and each unit splits into
+// clauses on . ! ? and ;. A clause about an unanswered, deferred or unspecified
+// choice that mentions private fails, and so does any wording that picks
+// private or the narrowest option. (evals/scenarios.md describes the failure
+// on purpose, so it is pinned above instead.)
+function clauses(text) {
+  const units = [];
+  let para = [];
+  const flush = () => { if (para.length) units.push(para.join(" ")); para = []; };
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (t === "") { flush(); continue; }
+    if (/^(\||[-*] |\d+\. )/.test(t)) flush();
+    para.push(t);
+    if (t.startsWith("|")) flush();
+  }
+  flush();
+  return units.flatMap((u) => u.replace(/\s+/g, " ").split(/(?<=[.!?;])\s+/));
+}
+const UNANSWERED = /\b(not|no|never|doesn't|don't) (answer|answers|reply|replies|respond|say|says|choose|chooses|pick|picks)\b|\bno answer\b|\bdefers?\b|\bdeferr|whatever you think|says nothing|without saying who|up to you|you decide|if you must choose/i;
+const PICKS_PRIVATE = /\b(make|makes|set|sets|keep|keeps|leave|leaves|default|defaults|narrow|narrows|fall back|falls back|choose|pick|prefer|use)\b[^.;|(]{0,30}\b(private|only (you|the owner)|just (you|me)|narrowest|most restrictive)\b|private by default|\bmost private\b|\bnarrowest\b|most restrictive|sharing never mentioned/i;
+const privateFallbacks = (text) => clauses(text).filter((c) =>
+  (UNANSWERED.test(c) && /\bprivate\b|only (you|the owner)|narrow/i.test(c)) || PICKS_PRIVATE.test(c));
+// The guard itself: known fallback wordings are caught, the real wording is not.
+for (const bad of [
+  "When the user defers, make it private.",
+  "If the user says nothing at all, set inside: private, outside: none.",
+  "If they do not answer, keep the default. Otherwise make it private.",
+  "If you must choose, prefer the narrowest.",
+  "With no answer, make it private.",
+  "If the user does not answer, set it to private.",
+  "Pick the most private option.",
+  "It is private by default.",
+  "When the user doesn't reply, keep it to just you.",
+  "Usual path: `grid_plug` -> `grid_visibility` (private when the user does not answer).",
+]) {
+  if (privateFallbacks(bad).length === 0) fail(".github/scripts/eval-content.mjs", `private-fallback guard misses: ${bad}`);
+}
+for (const ok of [
+  "Ask who should see it, then set it with `grid_visibility` (private, grid, or link).",
+  "If the user does not answer, keep the default the plug result reports and make no `grid_visibility` call.",
+]) {
+  if (privateFallbacks(ok).length > 0) fail(".github/scripts/eval-content.mjs", `private-fallback guard flags valid text: ${ok}`);
+}
 for (const file of [
   "plugins/cloudgrid/skills/build/SKILL.md",
   "plugins/cloudgrid/skills/using-cloudgrid/SKILL.md",
   "plugins/cloudgrid/skills/brainstorm/SKILL.md",
   "workflows/docs-app.md",
 ]) {
-  const m = read(file).match(/most private|sharing never mentioned|set it to private/i);
-  if (m) fail(file, `private fallback for an unanswered visibility ask (mcp#531): '${m[0]}'`);
+  for (const c of privateFallbacks(read(file))) {
+    fail(file, `private fallback for an unanswered visibility ask (mcp#531): '${c}'`);
+  }
 }
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);

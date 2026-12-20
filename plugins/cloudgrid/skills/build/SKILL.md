@@ -75,7 +75,7 @@ Two questions decide everything that follows.
   `artifact_files`. The build is async - poll until it returns the live URL.
   Once live, set who can open it with `grid_visibility` - ask the user rather
   than choosing for them. With no answer, the same rule: keep the default the
-  plug result reports.
+  plug result reports and make no `grid_visibility` call.
 
 **Runtime apps need files and a build.** A small text-only runtime app goes
 through `grid_plug` with `artifact_files`. A large one, or one with binary

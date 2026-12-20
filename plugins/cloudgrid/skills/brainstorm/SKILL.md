@@ -255,7 +255,7 @@ grid-level option, with nothing extra to set up or sign up for.
   with the CloudGrid command-line tool.
 
 Usual path: `grid_start` -> `grid_get_template` -> fill -> `grid_plug` ->
-`grid_visibility`.
+`grid_visibility` when the user answers.
 
 ---
 
