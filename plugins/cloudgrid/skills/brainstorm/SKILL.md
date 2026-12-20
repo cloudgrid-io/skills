@@ -1,5 +1,5 @@
 ---
-version: 0.5.0
+version: 0.5.2
 name: brainstorm
 description: |
   Use when the user wants to build, create, plan, or ship something on the grid -

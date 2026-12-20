@@ -162,6 +162,28 @@ const CONTRACTS = [
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_visibility/, "account actions route to the connector (skills#170)"],
   ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", /grid_start/, "orientation must route through grid_start"],
 ];
+// The new-plug visibility rule (cloudgrid-io/mcp#531): ask who should see it,
+// and only when the user gives no answer keep the default the plug result
+// reports. Matched across line wraps: the sentence may break anywhere.
+const wrapTolerant = (sentence) =>
+  new RegExp(sentence.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"));
+const NO_ANSWER = wrapTolerant("If the user does not answer, keep the default the plug result reports and make no `grid_visibility` call.");
+const NO_ANSWER_TWIN = wrapTolerant("If they do not answer, keep the default the plug result reports and make no `grid_visibility` call.");
+CONTRACTS.push(
+  ["plugins/cloudgrid/skills/build/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
+  ["plugins/cloudgrid/skills/using-cloudgrid/SKILL.md", NO_ANSWER, "new plug: ask, and with no answer keep the reported default (mcp#531)"],
+  ["workflows/docs-app.md", NO_ANSWER_TWIN, "docs-app twin: with no answer keep the reported default (mcp#531)"],
+);
+// The agent never narrows a new plug to private on its own judgment.
+for (const file of [
+  "plugins/cloudgrid/skills/build/SKILL.md",
+  "plugins/cloudgrid/skills/using-cloudgrid/SKILL.md",
+  "plugins/cloudgrid/skills/brainstorm/SKILL.md",
+  "workflows/docs-app.md",
+]) {
+  const m = read(file).match(/most private|sharing never mentioned|set it to private/i);
+  if (m) fail(file, `private fallback for an unanswered visibility ask (mcp#531): '${m[0]}'`);
+}
 for (const [file, needle, why] of CONTRACTS) {
   const text = read(file);
   const hit = typeof needle === "string" ? text.includes(needle) : needle.test(text);
