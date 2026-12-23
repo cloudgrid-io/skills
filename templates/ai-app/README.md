@@ -13,7 +13,7 @@ declare `needs: { ai: true, database: true }`, and the grid:
 - lets the app call the **AI gateway** with its in-grid identity: `@cloudgrid-io/runtime`
   reads the gateway URL from the injected `RUNTIME_GATEWAY_URL` itself (every
   service gets it; `ai: true` records the use), so there is **no API key to set**
-  where managed AI is open to the grid (it is not open to every grid); and
+  (managed AI may not be available on every grid); and
 - provisions shared Mongo and injects the connection string as the
   **`DATABASE_MONGODB_URL`** environment variable (plus the legacy `MONGODB_URL`
   alias) — at dev-time (`grid dev`) and at runtime (after `grid plug`).
@@ -32,12 +32,10 @@ const { text: reply } = await runtime.ai.chat({
 `runtime.ai.chat` takes no key — the SDK reads `RUNTIME_GATEWAY_URL` (injected by
 the grid) and uses the in-grid identity, so it only works inside a deployed grid
 app (or under `grid dev`). No key is needed for managed AI, and never reference
-the env var yourself. Managed AI is a Cloudgrid service that is not open to every
-grid, so it is a suggestion, not the only way: the user can always use their own
-provider key instead (for example an OpenAI key), stored as a grid secret, read
-from the env at request time, with the app calling the provider directly. If a
-managed call is refused (429 `AI_BUDGET_EXCEEDED` or `AI_TOKEN_CAP_EXCEEDED`),
-offer that. Follow the AI selection rule in the `capability-map` reference.
+the env var yourself. Managed AI may not be available on every grid. Customers
+may use their own provider credentials where supported and permitted; follow the
+AI selection rule in the `capability-map` reference. A 429 usage limit
+(`AI_BUDGET_EXCEEDED` or `AI_TOKEN_CAP_EXCEEDED`) is reported, not routed around.
 
 A failed call throws `GridAIError` (`status`, `code`). The chat route answers a
 429 (`RATE_LIMITED`) with 429 and a 5xx (`AI_UNAVAILABLE`) with 503, each with a

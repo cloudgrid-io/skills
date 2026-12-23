@@ -93,9 +93,8 @@ injected as env vars at `grid dev` (local) and at runtime (after `grid plug`):
 | Stripe key (optional) | `vault: { STRIPE_KEY: stripe-live-key }` | `STRIPE_KEY` | `lib/stripe.js` |
 
 Managed AI needs no API key: every service gets `RUNTIME_GATEWAY_URL` and
-`@cloudgrid-io/runtime` routes through it. It is a Cloudgrid service that is not
-open to every grid, so suggest it; the user can use their own provider key
-instead (a grid secret, provider called directly). The SDK ships worked recipes; with
+`@cloudgrid-io/runtime` routes through it. It may not be available on every grid;
+see the AI selection rule in the `capability-map` reference. The SDK ships worked recipes; with
 it installed, `grid recipes` lists them (`embed-and-store` and `rag-answer` are
 the pgvector versions of this loop, for the Section 7 swap). The `vault:` block only
 **maps** a grid vault item key → an env var name; store the real value once with

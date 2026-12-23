@@ -2,8 +2,8 @@
 
 CloudGrid runs web apps and pages at a live public URL and provides the
 infrastructure they need: managed MongoDB, Redis, pgvector, persistent disk, and
-managed AI that needs no key (suggested; it may not be open to every grid, and the
-user can always use their own provider key). This plugin adds Cloudgrid skills to Claude
+managed AI that needs no key where available on the grid. This plugin adds
+Cloudgrid skills to Claude
 and connects the CloudGrid connector, so Claude can plan an app, structure it,
 plug it into a grid, and hand back the live URL.
 

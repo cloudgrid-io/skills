@@ -8,8 +8,8 @@ description: Use when the user asks to put an app, page, game, dashboard, or too
 
 CloudGrid runs the user's web apps at a live public URL and provides the
 infrastructure they need: managed MongoDB, Redis (cache, queues, pub/sub),
-pgvector, persistent disk, and managed AI that needs no key (suggested; it may
-not be open to every grid, and the user can always use their own provider key). An app
+pgvector, persistent disk, and managed AI that needs no key where available on
+the grid. An app
 declares what it needs in `cloudgrid.yaml`; the grid provisions it and injects
 the connection details as env vars. "Plug" is the CloudGrid word for putting a
 thing live on a grid.
@@ -99,20 +99,17 @@ A single page (a landing page, a poster, a quick tool) skips this. The
   a non-standard port may not be reachable from an app today. Pick the shape from
   what they have, set the matching `needs:`/`services:`, and wire the secret.
   See the `cloudgrid-yaml` reference.
-- **AI: suggest a path, then say which and why.** Managed AI (no key needed) is
-  a Cloudgrid service that is not open to every grid; suggest it, don't force it.
-  In a Node.js app it is `needs: { ai: true }` plus `runtime.ai.chat`, `generate`,
-  `vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`, where the
-  operation, provider, model and key all run through it end to end. The user can
-  always use their own provider key instead, for example an OpenAI key: store it
-  as a grid secret, read it from the env at request time, and call the provider
-  directly, a supported pattern (and the way for other languages). With no key
-  given, offer both in one sentence. If a managed call is refused for the grid
-  (429 `AI_BUDGET_EXCEEDED` or `AI_TOKEN_CAP_EXCEEDED`), tell the user and offer
-  their own key. Never write a key into code or `cloudgrid.yaml`, never drop a
-  key the user gave, and never switch keys silently, in either direction. From
-  the next Runtime SDK release, its `ai-integration-selection` recipe has the
-  full decision table.
+- **AI: gateway first, by what it supports.** Prefer the Cloudgrid gateway
+  (`@cloudgrid-io/runtime`, Node.js) when it supports the whole combination:
+  language, operation, provider, model, credential mode, and the grid's setup.
+  Customer credentials through the gateway exist only for OpenAI embeddings, set
+  grid-wide by a grid admin with explicit approval. Otherwise explain the
+  limitation and offer a direct provider integration where permitted, outside
+  Cloudgrid AI metering and analytics. Never silently discard a customer key,
+  swap in a Cloudgrid-funded key, or migrate an existing integration. A 429 usage
+  limit is reported, never routed around. The full decision table is in the
+  `build` skill; newer Runtime SDK releases also ship it as the
+  `ai-integration-selection` recipe.
   Persistent archetypes: `app-with-data` (a web UI), `api-service` (a plain
   Node/JSON backend API), and `ai-app` (a chatbot; adds `needs: { ai: true }`
   and calls the grid AI gateway through the Cloudgrid runtime SDK,

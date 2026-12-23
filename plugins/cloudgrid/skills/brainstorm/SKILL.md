@@ -229,7 +229,7 @@ Where a resource injects an env var, read it LAZILY (never at module top level).
 | keep small state that must not vanish | `needs: { kv: true }` (Redis, no eviction) | `KV_REDIS_URL` | feature flags, counters, sessions, rate limits |
 | run background jobs | `needs: { queue: true }` (BullMQ) | `QUEUE_REDIS_URL` | email sending, imports, image and video processing |
 | push live updates | `needs: { pubsub: true }` (Redis broadcast) | `PUBSUB_REDIS_URL` | chat, notifications, multiplayer, live dashboards |
-| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed AI, suggested, not open to every grid; it records the use. Or the user's own provider key, called directly) | call through the Cloudgrid runtime SDK, `@cloudgrid-io/runtime`, whose recipes the Cloudgrid command-line tool prints - no API key | chatbots, summarizers, content tools, agents |
+| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed AI, where available on the grid; it records the use and grants no access) | call through the Cloudgrid runtime SDK, `@cloudgrid-io/runtime`, whose recipes the Cloudgrid command-line tool prints - no API key | chatbots, summarizers, content tools, agents |
 | run on a schedule | a `type: cron` service (`path: false`) | - | daily digests, cleanups, scrapers, reminders |
 | semantic search / embeddings | `needs: { vector: pgvector }` (template: `simple-semantic-search`) | `VECTOR_PGVECTOR_URL` | document search, RAG, recommendations |
 | durable files on disk | `needs: { disk: true }` | `DISK_PATH` | uploads, SQLite, generated PDFs and images |
@@ -245,20 +245,17 @@ them. Read injected vars lazily inside a getter or handler. Everything in the
 table is provided by the grid: each one is a line in `cloudgrid.yaml` or a
 grid-level option, with nothing extra to set up or sign up for.
 
-**AI: suggest a path, then say which and why.** Managed AI (no key needed) is
-a Cloudgrid service that is not open to every grid; suggest it, don't force it.
-In a Node.js app it is `needs: { ai: true }` plus `runtime.ai.chat`, `generate`,
-`vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`, where the
-operation, provider, model and key all run through it end to end. The user can
-always use their own provider key instead, for example an OpenAI key: store it
-as a grid secret, read it from the env at request time, and call the provider
-directly, a supported pattern (and the way for other languages). With no key
-given, offer both in one sentence. If a managed call is refused for the grid
-(429 `AI_BUDGET_EXCEEDED` or `AI_TOKEN_CAP_EXCEEDED`), tell the user and offer
-their own key. Never write a key into code or `cloudgrid.yaml`, never drop a
-key the user gave, and never switch keys silently, in either direction. From
-the next Runtime SDK release, its `ai-integration-selection` recipe has the
-full decision table.
+**AI: gateway first, by what it supports.** Prefer the Cloudgrid gateway
+(`@cloudgrid-io/runtime`, Node.js) when it supports the whole combination:
+language, operation, provider, model, credential mode, and the grid's setup.
+Customer credentials through the gateway exist only for OpenAI embeddings, set
+grid-wide by a grid admin with explicit approval. Otherwise explain the
+limitation and offer a direct provider integration where permitted, outside
+Cloudgrid AI metering and analytics. Never silently discard a customer key,
+swap in a Cloudgrid-funded key, or migrate an existing integration. A 429 usage
+limit is reported, never routed around. The full decision table is in the
+`build` skill; newer Runtime SDK releases also ship it as the
+`ai-integration-selection` recipe.
 
 ### B7. Plug shape
 

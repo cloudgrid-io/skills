@@ -98,8 +98,8 @@ name: restaurant-reservations
 #   #   true | { size: 1Gi, mount: /var/data }  (forbidden: /proc /sys /dev)
 #   disk: true
 #   # ai: managed AI via @cloudgrid-io/runtime (no key; examples: `grid recipes`).
-#   # Not open to every grid: suggest it, or use the user's own provider key
-#   # in a grid secret. ai: true records the use; it does not grant access.
+#   # May not be available on every grid. ai: true records the use; it does
+#   # not grant access.
 #   ai: true
 
 

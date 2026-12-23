@@ -8,8 +8,8 @@ and your agent can build, ship, and run things on CloudGrid through the
 
 CloudGrid runs web apps at a live public URL with the infrastructure they need:
 managed MongoDB, Redis (cache, queues, pub/sub), a pgvector store, persistent
-disk, and managed AI that needs no key (suggested; it may not be open to every
-grid, and the user can always use their own provider key), in any language or stack, with no
+disk, and managed AI that needs no key where available on the grid, in any
+language or stack, with no
 Docker or Kubernetes to manage. A directory becomes a live app in about 30
 seconds. These skills let your agent scaffold, declare what the app needs,
 build, plug it in, tail logs, share, and read feedback.

@@ -15,11 +15,10 @@ across sessions.
    "@cloudgrid-io/runtime"` then `runtime.ai.chat({ model, messages })`. The SDK
    reads the gateway URL from `RUNTIME_GATEWAY_URL` (injected by the grid) itself,
    so it only works inside a deployed grid app (or under `grid dev`). No key is
-   needed for managed AI, and never reference the env var yourself. Managed AI is
-   a Cloudgrid service that is not open to every grid: this template suggests it,
-   and the user can always use their own provider key instead (a grid secret,
-   provider called directly; see the AI selection rule in the `capability-map`
-   reference). Chat expects a
+   needed for managed AI, and never reference the env var yourself. Managed AI may
+   not be available on every grid. Customers may use their own provider
+   credentials where supported and permitted; see the AI selection rule in the
+   `capability-map` reference. Chat expects a
    `model` and returns `{ text }`. A failed call throws `GridAIError` with
    `status` and `code`; the chat route answers 429 and 5xx with a clear message.
    More patterns: `grid recipes` (for example `grid recipes chat-with-memory`).

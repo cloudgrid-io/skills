@@ -161,7 +161,7 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 | `vector: pgvector` | pgvector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | **Injects via `needs:`** (#1545 shipped, verified live 2026-07-16) |
 | `object_storage: true` | Object bucket (not provisioned) | none | **GATED (#1678)** - rejected at plug-time; use `disk` or a BYO bucket via secret |
 | `disk: true` | Persistent filesystem at `/data` | `DISK_PATH` | Injects via `needs:` |
-| `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Grants no access: managed AI is not open to every grid; suggest it, or use the user's own provider key. Call it with `@cloudgrid-io/runtime` |
+| `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Grants no access; managed AI may not be available on every grid. Call it with `@cloudgrid-io/runtime`; see "Which AI path" below |
 | `type: cron` (service) | Scheduled job (`schedule`, `timezone`) | — | Service type, not a need |
 
 ### Injection status
@@ -188,22 +188,23 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
    `api-service`); talks to an LLM → `ai: true` + `database` (`ai-app`), calling
    the gateway with the `@cloudgrid-io/runtime` SDK (no key; in a project that
    has it installed, `grid recipes` prints worked examples). **Which AI path:**
-   managed AI (no key needed) is a Cloudgrid service that is not open to every
-   grid; suggest it, don't force it. It fits a Node.js app (`needs: { ai: true }`)
-   where the operation, provider, model and key all run through the gateway end
-   to end. The user can always use their own provider key instead, for example
-   an OpenAI key: a grid secret (`grid secrets set NAME=value`), read from the env
-   at request time, with the app calling the provider directly (supported; the
-   way for other languages). With no key given, offer both in one sentence. If a
-   managed call is refused for the grid (429 `AI_BUDGET_EXCEEDED` or
-   `AI_TOKEN_CAP_EXCEEDED`), tell the user and offer their own key. Keys never go
-   in code or `cloudgrid.yaml`, a key the user gave is never dropped, and keys
-   are never switched silently, in either direction. Direct calls do not appear
-   in Cloudgrid AI usage.
-   An OpenAI key for embeddings only can instead run through the gateway for the
-   whole grid: a grid admin sets it with `PUT /api/v2/grids/<slug>/service-providers`
-   (tell the user first). From the next Runtime SDK release,
-   `grid recipes ai-integration-selection` prints the full decision table. Scheduled
+   prefer the Cloudgrid gateway when it supports the whole combination: runtime
+   language (Node.js only today), operation, provider, model, credential mode,
+   and the grid's configuration and authorization. With no customer key, suggest
+   managed AI (`needs: { ai: true }`); it may not be available on every grid.
+   Customer credentials through the gateway exist only for OpenAI embeddings,
+   set for the whole grid by a grid admin
+   (`PUT /api/v2/grids/<slug>/service-providers`); explain the impact on the
+   grid's other apps and get explicit approval from an authorized admin first.
+   For an unsupported combination (another language, a customer key for chat,
+   generate or vision, a model the gateway does not offer, image generation),
+   explain and offer a direct provider integration where permitted, with the key
+   in a grid secret (`grid secrets set NAME=value`) read at request time; it is
+   outside Cloudgrid AI token metering and AI usage analytics. Never silently
+   discard a customer key, swap in a Cloudgrid-funded key, or migrate an
+   existing integration. A 429 `AI_TOKEN_CAP_EXCEEDED` or `AI_BUDGET_EXCEEDED`
+   is reported, never routed around. Full decision table: the `build` skill, and
+   `grid recipes ai-integration-selection` in newer Runtime SDK releases. Scheduled
    work → a `type: cron` service (Python/Node, supported on 0.14.0). (Held for now:
    RAG's ideal `vector: pgvector` now works - #1545 shipped; the shipped
    templates still store embeddings in Mongo until they are updated.)
