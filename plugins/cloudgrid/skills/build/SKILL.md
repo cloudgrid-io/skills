@@ -192,7 +192,7 @@ hard-rejects the combination).
 | `pubsub` | Redis broadcast pub/sub | `PUBSUB_REDIS_URL` |
 | `vector` | pgvector on Postgres (embeddings, semantic search) | `VECTOR_PGVECTOR_URL` (+ `PGVECTOR_URL`) |
 | `disk` | persistent FS mount (pins to 1 replica) | `DISK_PATH` |
-| `ai` | AI Gateway via the CloudGrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it gates nothing | `RUNTIME_GATEWAY_URL`, in every service either way |
+| `ai` | AI Gateway via the Cloudgrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it gates nothing | `RUNTIME_GATEWAY_URL`, in every service either way |
 
 One more exists but is **gated: do not author it yet**:
 

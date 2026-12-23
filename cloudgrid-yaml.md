@@ -409,7 +409,7 @@ service type.**
 | `vector` | Vector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | pgvector (Postgres) |
 | `object_storage` | Object/blob bucket - **GATED (#1678)**: rejected at plug-time, use `disk` or a BYO bucket via secret | none (not provisioned) | none yet |
 | `disk` | Persistent filesystem mount | `DISK_PATH` | PVC |
-| `ai` | Records that the app uses AI. It turns nothing on or off: every service gets the gateway address | `RUNTIME_GATEWAY_URL` (in every service) | CloudGrid AI Gateway |
+| `ai` | Records that the app uses AI. It turns nothing on or off: every service gets the gateway address | `RUNTIME_GATEWAY_URL` (in every service) | Cloudgrid AI Gateway |
 
 `cache`, `kv`, `queue`, `pubsub` all share one physical Redis but each gets a
 distinct env var. `cache` runs `allkeys-lru` eviction (derived data); the other

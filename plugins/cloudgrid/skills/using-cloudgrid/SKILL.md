@@ -91,7 +91,7 @@ A single page (a landing page, a poster, a quick tool) skips this. The
   supports both. Two shapes: **managed**:
   `needs: { database: true }` provisions Mongo and injects `DATABASE_MONGODB_URL`;
   **bring-your-own** is not a `needs:` form: the connection string goes in an
-  app secret such as `MY_DB_URL` (the user sets it with the CloudGrid
+  app secret such as `MY_DB_URL` (the user sets it with the Cloudgrid
   command-line tool) or in a vault item mapped in `vault:`, and the app reads
   that env var with the database's own driver. It is never committed. The
   database must accept connections from the grid. A database that listens on
@@ -110,9 +110,9 @@ A single page (a landing page, a poster, a quick tool) skips this. The
   decision table.
   Persistent archetypes: `app-with-data` (a web UI), `api-service` (a plain
   Node/JSON backend API), and `ai-app` (a chatbot; adds `needs: { ai: true }`
-  and calls the grid AI gateway through the CloudGrid runtime SDK,
+  and calls the grid AI gateway through the Cloudgrid runtime SDK,
   `@cloudgrid-io/runtime`, as the template shows; the SDK ships recipes for
-  chat, embeddings, search, and database connections, which the CloudGrid
+  chat, embeddings, search, and database connections, which the Cloudgrid
   command-line tool prints). The DB-CRUD family
   (`crm`, `kanban`, `task-manager`, `admin-dashboard`, `invoice`, `inventory`,
   `job-board`, `ticket-system`) shares the `app-with-data` shape, differing only

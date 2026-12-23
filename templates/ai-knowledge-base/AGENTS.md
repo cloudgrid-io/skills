@@ -10,7 +10,7 @@ as `app-with-data` / `crm`) with a **RAG** loop layered on: ingest documents →
 chunk them → embed each chunk → store the vectors → at query time embed the
 question, retrieve the nearest chunks, and ask the model to answer grounded in
 them (with citations). Both the embedding and the answer step run through
-CloudGrid's **AI Gateway**, called with `@cloudgrid-io/runtime` (declare
+Cloudgrid's **AI Gateway**, called with `@cloudgrid-io/runtime` (declare
 `needs: { ai: true }` to record the use; it gates nothing).
 
 > **Vector-store status (read this first):** the ideal store for embeddings is

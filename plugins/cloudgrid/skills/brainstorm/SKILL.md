@@ -229,7 +229,7 @@ Where a resource injects an env var, read it LAZILY (never at module top level).
 | keep small state that must not vanish | `needs: { kv: true }` (Redis, no eviction) | `KV_REDIS_URL` | feature flags, counters, sessions, rate limits |
 | run background jobs | `needs: { queue: true }` (BullMQ) | `QUEUE_REDIS_URL` | email sending, imports, image and video processing |
 | push live updates | `needs: { pubsub: true }` (Redis broadcast) | `PUBSUB_REDIS_URL` | chat, notifications, multiplayer, live dashboards |
-| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed gateway; it records the use, and every service can reach the gateway) | call through the CloudGrid runtime SDK, `@cloudgrid-io/runtime`, whose recipes the CloudGrid command-line tool prints - no API key | chatbots, summarizers, content tools, agents |
+| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed gateway; it records the use, and every service can reach the gateway) | call through the Cloudgrid runtime SDK, `@cloudgrid-io/runtime`, whose recipes the Cloudgrid command-line tool prints - no API key | chatbots, summarizers, content tools, agents |
 | run on a schedule | a `type: cron` service (`path: false`) | - | daily digests, cleanups, scrapers, reminders |
 | semantic search / embeddings | `needs: { vector: pgvector }` (template: `simple-semantic-search`) | `VECTOR_PGVECTOR_URL` | document search, RAG, recommendations |
 | durable files on disk | `needs: { disk: true }` | `DISK_PATH` | uploads, SQLite, generated PDFs and images |
