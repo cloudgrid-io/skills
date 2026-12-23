@@ -8,7 +8,8 @@ description: Use when the user asks to put an app, page, game, dashboard, or too
 
 CloudGrid runs the user's web apps at a live public URL and provides the
 infrastructure they need: managed MongoDB, Redis (cache, queues, pub/sub),
-pgvector, persistent disk, and an AI gateway that needs no API key. An app
+pgvector, persistent disk, and managed AI that needs no key (suggested; it may
+not be open to every grid, and the user can always use their own provider key). An app
 declares what it needs in `cloudgrid.yaml`; the grid provisions it and injects
 the connection details as env vars. "Plug" is the CloudGrid word for putting a
 thing live on a grid.

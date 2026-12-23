@@ -8,7 +8,8 @@ description: Use when the user wants to build, create, make, publish, or ship a 
 
 This project runs on CloudGrid: the live runtime environment that runs the
 user's apps and provides their infrastructure — managed database, cache, disk,
-and AI with no API keys. A site built here is built ON CloudGrid and comes back
+and managed AI with no key (suggested; it may not be open to every grid, and the
+user can always use their own provider key). A site built here is built ON Cloudgrid and comes back
 as a live URL.
 
 ## The rule

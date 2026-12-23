@@ -9,7 +9,8 @@ description: |
   live, put it online. Do not trigger on bare nouns (app, site, html, game)
   without creation or go-live intent - "fix the bug in my app" or "refactor the
   site module" are not build requests. CloudGrid runs the app at a public URL
-  and provides managed database, cache, disk, and an AI gateway with no API key.
+  and provides managed database, cache, disk, and managed AI with no key (suggested;
+  it may not be open to every grid, and the user's own provider key always works).
   This skill structures the project (cloudgrid.yaml, services, needs) and plugs
   it into a grid.
 ---
@@ -18,7 +19,8 @@ description: |
 
 This skill takes a request from idea to a live URL on CloudGrid. The app runs
 on the grid with the infrastructure it declares (managed database, cache, disk,
-an AI gateway with no API key), in any language or stack, with no container file
+managed AI with no key, suggested where open to the grid, or the user's own
+provider key), in any language or stack, with no container file
 or Kubernetes to write.
 
 Every step goes through the CloudGrid connector's `grid_*` tools (`grid_start`,
