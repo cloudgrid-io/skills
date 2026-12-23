@@ -97,9 +97,9 @@ name: booking-system
 #   # disk — persistent FS mount (PVC). Injects DISK_PATH. Pins to 1 replica.
 #   #   true | { size: 1Gi, mount: /var/data }  (forbidden: /proc /sys /dev)
 #   disk: true
-#   # ai: the AI gateway, called with @cloudgrid-io/runtime (no key; examples:
-#   # `grid recipes`). Every service gets RUNTIME_GATEWAY_URL; ai: true records
-#   # that the app uses AI and does not turn the gateway on or off.
+#   # ai: managed AI via @cloudgrid-io/runtime (no key; examples: `grid recipes`).
+#   # Not open to every grid: suggest it, or use the user's own provider key
+#   # in a grid secret. ai: true records the use; it does not grant access.
 #   ai: true
 
 

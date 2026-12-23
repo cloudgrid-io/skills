@@ -161,7 +161,7 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 | `vector: pgvector` | pgvector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | **Injects via `needs:`** (#1545 shipped, verified live 2026-07-16) |
 | `object_storage: true` | Object bucket (not provisioned) | none | **GATED (#1678)** - rejected at plug-time; use `disk` or a BYO bucket via secret |
 | `disk: true` | Persistent filesystem at `/data` | `DISK_PATH` | Injects via `needs:` |
-| `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Gates nothing; call the gateway with `@cloudgrid-io/runtime` |
+| `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Grants no access: managed AI is not open to every grid; suggest it, or use the user's own provider key. Call it with `@cloudgrid-io/runtime` |
 | `type: cron` (service) | Scheduled job (`schedule`, `timezone`) | — | Service type, not a need |
 
 ### Injection status
@@ -188,12 +188,18 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
    `api-service`); talks to an LLM → `ai: true` + `database` (`ai-app`), calling
    the gateway with the `@cloudgrid-io/runtime` SDK (no key; in a project that
    has it installed, `grid recipes` prints worked examples). **Which AI path:**
-   managed AI (Node.js, `needs: { ai: true }`, no key) only where the operation,
-   provider, model and key all run through the gateway end to end; otherwise, or
-   in another language, a direct provider integration (supported). A key the user
-   gives is kept: a grid secret (`grid secrets set NAME=value`), read from the env
-   at request time, never in code or `cloudgrid.yaml`, never swapped for
-   Cloudgrid's key silently. Direct calls do not appear in Cloudgrid AI usage.
+   managed AI (no key needed) is a Cloudgrid service that is not open to every
+   grid; suggest it, don't force it. It fits a Node.js app (`needs: { ai: true }`)
+   where the operation, provider, model and key all run through the gateway end
+   to end. The user can always use their own provider key instead, for example
+   an OpenAI key: a grid secret (`grid secrets set NAME=value`), read from the env
+   at request time, with the app calling the provider directly (supported; the
+   way for other languages). With no key given, offer both in one sentence. If a
+   managed call is refused for the grid (429 `AI_BUDGET_EXCEEDED` or
+   `AI_TOKEN_CAP_EXCEEDED`), tell the user and offer their own key. Keys never go
+   in code or `cloudgrid.yaml`, a key the user gave is never dropped, and keys
+   are never switched silently, in either direction. Direct calls do not appear
+   in Cloudgrid AI usage.
    An OpenAI key for embeddings only can instead run through the gateway for the
    whole grid: a grid admin sets it with `PUT /api/v2/grids/<slug>/service-providers`
    (tell the user first). From the next Runtime SDK release,

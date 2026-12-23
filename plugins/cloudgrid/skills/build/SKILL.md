@@ -192,7 +192,7 @@ hard-rejects the combination).
 | `pubsub` | Redis broadcast pub/sub | `PUBSUB_REDIS_URL` |
 | `vector` | pgvector on Postgres (embeddings, semantic search) | `VECTOR_PGVECTOR_URL` (+ `PGVECTOR_URL`) |
 | `disk` | persistent FS mount (pins to 1 replica) | `DISK_PATH` |
-| `ai` | AI Gateway via the Cloudgrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it gates nothing | `RUNTIME_GATEWAY_URL`, in every service either way |
+| `ai` | AI Gateway via the Cloudgrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it does not grant access (managed AI is not open to every grid; the user's own provider key is the alternative) | `RUNTIME_GATEWAY_URL`, in every service |
 
 One more exists but is **gated: do not author it yet**:
 
@@ -210,16 +210,20 @@ needs:
 there. A per-service `needs` merges with the app-level one. Read every injected
 var LAZILY (inside a getter or handler, never at module top level).
 
-**AI: pick the path, then say which and why.** Managed AI needs no key: in a
-Node.js app, declare `needs: { ai: true }` and call `runtime.ai.chat`,
-`generate`, `vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`.
-Use it only where the operation, provider, model and key all run through it end
-to end; otherwise, or in another language, call the provider directly, which is
-a supported pattern. If the user gives a provider key, keep it: store it as a
-grid secret, read it from the env at request time, never write it into code or
-`cloudgrid.yaml`, and never switch to Cloudgrid's key on your own. From the
-next Runtime SDK release, its `ai-integration-selection` recipe has the full
-decision table.
+**AI: suggest a path, then say which and why.** Managed AI (no key needed) is
+a Cloudgrid service that is not open to every grid; suggest it, don't force it.
+In a Node.js app it is `needs: { ai: true }` plus `runtime.ai.chat`, `generate`,
+`vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`, where the
+operation, provider, model and key all run through it end to end. The user can
+always use their own provider key instead, for example an OpenAI key: store it
+as a grid secret, read it from the env at request time, and call the provider
+directly, a supported pattern (and the way for other languages). With no key
+given, offer both in one sentence. If a managed call is refused for the grid
+(429 `AI_BUDGET_EXCEEDED` or `AI_TOKEN_CAP_EXCEEDED`), tell the user and offer
+their own key. Never write a key into code or `cloudgrid.yaml`, never drop a
+key the user gave, and never switch keys silently, in either direction. From
+the next Runtime SDK release, its `ai-integration-selection` recipe has the
+full decision table.
 
 ## Step 4: Config that does NOT go in cloudgrid.yaml
 

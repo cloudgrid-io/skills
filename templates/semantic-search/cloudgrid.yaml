@@ -101,9 +101,9 @@ name: semantic-search
 #   #   true | { size: 1Gi, mount: /var/data }  (forbidden: /proc /sys /dev)
 #   #   Use with SOURCE_TYPE=local to read documents from the mount.
 #   disk: true
-#   # ai: the AI gateway, called with @cloudgrid-io/runtime (no key; examples:
-#   # `grid recipes`). Every service gets RUNTIME_GATEWAY_URL; ai: true records
-#   # that the app uses AI and does not turn the gateway on or off.
+#   # ai: managed AI via @cloudgrid-io/runtime (no key; examples: `grid recipes`).
+#   # Not open to every grid: suggest it, or use the user's own provider key
+#   # in a grid secret. ai: true records the use; it does not grant access.
 #   ai: true
 
 

@@ -15,9 +15,11 @@ across sessions.
    "@cloudgrid-io/runtime"` then `runtime.ai.chat({ model, messages })`. The SDK
    reads the gateway URL from `RUNTIME_GATEWAY_URL` (injected by the grid) itself,
    so it only works inside a deployed grid app (or under `grid dev`). No key is
-   needed for managed AI, and never reference the env var yourself. If the user
-   gives their own provider key, keep it in a grid secret and follow the AI
-   selection rule in the `capability-map` reference. Chat expects a
+   needed for managed AI, and never reference the env var yourself. Managed AI is
+   a Cloudgrid service that is not open to every grid: this template suggests it,
+   and the user can always use their own provider key instead (a grid secret,
+   provider called directly; see the AI selection rule in the `capability-map`
+   reference). Chat expects a
    `model` and returns `{ text }`. A failed call throws `GridAIError` with
    `status` and `code`; the chat route answers 429 and 5xx with a clear message.
    More patterns: `grid recipes` (for example `grid recipes chat-with-memory`).
@@ -28,7 +30,7 @@ across sessions.
    A top-level read fails `next build`. Never hardcode a connection string; never
    commit a secret.
 4. **Declare `needs: { ai: true, database: true }`.** `ai: true` records that
-   the app uses AI (every service can reach the gateway either way), and the
+   the app uses AI (it does not grant access to managed AI), and the
    deployer provisions Mongo (injecting `DATABASE_MONGODB_URL` + legacy
    `MONGODB_URL`). `requires:` is the deprecated v1 alias; don't author new yaml
    with it, and never set `needs:` and `requires:` together (the validator

@@ -11,7 +11,7 @@ chunk them → embed each chunk → store the vectors → at query time embed th
 question, retrieve the nearest chunks, and ask the model to answer grounded in
 them (with citations). Both the embedding and the answer step run through
 Cloudgrid's **AI Gateway**, called with `@cloudgrid-io/runtime` (declare
-`needs: { ai: true }` to record the use; it gates nothing).
+`needs: { ai: true }` to record the use; it does not grant access).
 
 > **Vector-store status (read this first):** the ideal store for embeddings is
 > `needs: vector` (pgvector on Postgres, injecting `VECTOR_PGVECTOR_URL`), and it
@@ -92,8 +92,10 @@ injected as env vars at `grid dev` (local) and at runtime (after `grid plug`):
 | Auth key (optional) | `vault: { AUTH_PROVIDER_KEY: auth-provider-key }` | `AUTH_PROVIDER_KEY` | `lib/auth.js` |
 | Stripe key (optional) | `vault: { STRIPE_KEY: stripe-live-key }` | `STRIPE_KEY` | `lib/stripe.js` |
 
-The **AI Gateway needs no API key**: every service gets `RUNTIME_GATEWAY_URL`
-and `@cloudgrid-io/runtime` routes through it. The SDK ships worked recipes; with
+Managed AI needs no API key: every service gets `RUNTIME_GATEWAY_URL` and
+`@cloudgrid-io/runtime` routes through it. It is a Cloudgrid service that is not
+open to every grid, so suggest it; the user can use their own provider key
+instead (a grid secret, provider called directly). The SDK ships worked recipes; with
 it installed, `grid recipes` lists them (`embed-and-store` and `rag-answer` are
 the pgvector versions of this loop, for the Section 7 swap). The `vault:` block only
 **maps** a grid vault item key → an env var name; store the real value once with

@@ -157,7 +157,7 @@ needs:
   vector: pgvector                  # pgvector. Injects VECTOR_PGVECTOR_URL. (#1545 shipped, verified live 2026-07-16.)
   # object_storage is not available yet: plug rejects it. Use disk: or your own bucket via a secret.
   disk: true                        # Persistent filesystem at /data. Injects DISK_PATH.
-  ai: true                          # Records AI use. Every service gets RUNTIME_GATEWAY_URL either way.
+  ai: true                          # Records AI use; does not grant access (managed AI is not open to every grid).
 
 # ─── Inter-entity communication ────────────────────────────────────
 calls:                              # Entities this app calls (outbound grants).
@@ -409,7 +409,7 @@ service type.**
 | `vector` | Vector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | pgvector (Postgres) |
 | `object_storage` | Object/blob bucket - **GATED (#1678)**: rejected at plug-time, use `disk` or a BYO bucket via secret | none (not provisioned) | none yet |
 | `disk` | Persistent filesystem mount | `DISK_PATH` | PVC |
-| `ai` | Records that the app uses AI. It turns nothing on or off: every service gets the gateway address | `RUNTIME_GATEWAY_URL` (in every service) | Cloudgrid AI Gateway |
+| `ai` | Records that the app uses AI. It does not grant access: managed AI is not open to every grid, and the user can use their own provider key instead | `RUNTIME_GATEWAY_URL` (in every service) | Cloudgrid AI Gateway |
 
 `cache`, `kv`, `queue`, `pubsub` all share one physical Redis but each gets a
 distinct env var. `cache` runs `allkeys-lru` eviction (derived data); the other
@@ -436,7 +436,7 @@ needs:
   disk: true                                    # 50MB at /data
   disk: { size: 1Gi, mount: /var/data }         # Custom (forbidden mounts: /proc, /sys, /dev)
 
-  ai: true                                      # Records AI use; RUNTIME_GATEWAY_URL is in every service either way
+  ai: true                                      # Records AI use; does not grant access (managed AI is not open to every grid)
 ```
 
 ### Your own database
