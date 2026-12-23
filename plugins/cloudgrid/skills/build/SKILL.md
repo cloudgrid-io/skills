@@ -219,10 +219,12 @@ stay as they are; never migrate them. For a new one:
    whole combination: runtime language, operation, provider, model, credential
    mode, and the grid's configuration and authorization.
 2. Customer credentials through the gateway exist today for OpenAI embeddings
-   only. A grid admin sets them for the whole grid. Do not change that setting
-   without explaining the impact on the grid's existing apps and getting
-   explicit approval from an authorized admin. Never imply customer keys for
-   chat, generate, vision or image.
+   only. Running embeddings on the grid's own OpenAI key is a grid-wide
+   setting: it changes embeddings for every app in the grid, and only a grid
+   admin can change it. The key is kept encrypted in the grid's vault and is
+   never shown back. It is not self-service today (no command, Console setting
+   or public API), so an agent does not configure it. Never imply customer keys
+   for chat, generate, vision or image.
 3. Unsupported combination: explain the limitation and offer a direct provider
    integration where permitted, keeping the customer's provider and credential
    choice. Direct calls are outside Cloudgrid AI token metering and AI usage
@@ -240,7 +242,7 @@ stay as they are; never migrate them. For a new one:
 |---|---|---|---|
 | 1 | Not Node.js | No gateway SDK for other languages; the gateway's HTTP contract is not published | Explain; offer a direct provider integration where permitted (key in a grid secret, read at request time), outside Cloudgrid AI metering and analytics. Do not hand-call gateway endpoints. |
 | 2 | Node.js, no customer key; chat, generate, vision or embeddings with a model from `runtime.ai.models()` | Managed AI (Cloudgrid's key), where available on the grid | Suggest managed AI (`needs: { ai: true }`, `runtime.ai.*`). It may not be available on every grid. |
-| 3 | Node.js, customer OpenAI key, embeddings | Customer key through the gateway, grid-wide | If the grid already uses its own embeddings key, use the gateway. If not, the setting is grid-wide and needs a grid admin: explain that it changes embeddings for every app in the grid, and get explicit approval from an authorized admin before changing it. Without approval, explain and offer managed AI or a direct integration where permitted; do not change the setting. |
+| 3 | Node.js, customer OpenAI key, embeddings | Customer key through the gateway, grid-wide | If the grid already uses its own embeddings key, use the gateway. Otherwise this is not self-service today: explain, and offer managed AI or a direct integration where permitted. Never change grid-wide settings. |
 | 4 | Customer key for chat, generate or vision (any provider) | Not available (the gateway uses Cloudgrid's key) | Explain. Offer a direct integration where permitted, keeping the customer's provider and key, outside Cloudgrid AI metering and analytics. Managed AI may be mentioned as an alternative; never switch to it silently. |
 | 5 | Provider or model the gateway does not offer (for example an OpenAI chat model) | Not supported (400 `MODEL_NOT_SUPPORTED`) | Same as row 4. |
 | 6 | Image generation | Not implemented (`runtime.ai.image()` returns 501 `NOT_IMPLEMENTED`) | Explain; offer a direct integration where permitted. |

@@ -192,10 +192,14 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
    language (Node.js only today), operation, provider, model, credential mode,
    and the grid's configuration and authorization. With no customer key, suggest
    managed AI (`needs: { ai: true }`); it may not be available on every grid.
-   Customer credentials through the gateway exist only for OpenAI embeddings,
-   set for the whole grid by a grid admin
-   (`PUT /api/v2/grids/<slug>/service-providers`); explain the impact on the
-   grid's other apps and get explicit approval from an authorized admin first.
+   Customer credentials through the gateway exist only for OpenAI embeddings.
+   Running embeddings on the grid's own OpenAI key is a grid-wide setting: it
+   changes embeddings for every app in the grid, and only a grid admin can
+   change it. The key is kept encrypted in the grid's vault and is never shown
+   back. It is not self-service today (no `grid` command, Console setting or
+   public API), so an agent does not configure it. If the grid already uses its
+   own key, embeddings go through the gateway on that key; otherwise explain
+   this, and offer managed AI or a direct integration where permitted.
    For an unsupported combination (another language, a customer key for chat,
    generate or vision, a model the gateway does not offer, image generation),
    explain and offer a direct provider integration where permitted, with the key

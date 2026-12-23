@@ -248,8 +248,9 @@ grid-level option, with nothing extra to set up or sign up for.
 **AI: gateway first, by what it supports.** Prefer the Cloudgrid gateway
 (`@cloudgrid-io/runtime`, Node.js) when it supports the whole combination:
 language, operation, provider, model, credential mode, and the grid's setup.
-Customer credentials through the gateway exist only for OpenAI embeddings, set
-grid-wide by a grid admin with explicit approval. Otherwise explain the
+Customer credentials through the gateway exist only for OpenAI embeddings, as
+a grid-wide setting that only a grid admin can change; it is not self-service
+today, so an agent does not configure it. Otherwise explain the
 limitation and offer a direct provider integration where permitted, outside
 Cloudgrid AI metering and analytics. Never silently discard a customer key,
 swap in a Cloudgrid-funded key, or migrate an existing integration. A 429 usage
