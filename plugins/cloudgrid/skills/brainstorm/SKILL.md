@@ -245,6 +245,17 @@ them. Read injected vars lazily inside a getter or handler. Everything in the
 table is provided by the grid: each one is a line in `cloudgrid.yaml` or a
 grid-level option, with nothing extra to set up or sign up for.
 
+**AI: pick the path, then say which and why.** Managed AI needs no key: in a
+Node.js app, declare `needs: { ai: true }` and call `runtime.ai.chat`,
+`generate`, `vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`.
+Use it only where the operation, provider, model and key all run through it end
+to end; otherwise, or in another language, call the provider directly, which is
+a supported pattern. If the user gives a provider key, keep it: store it as a
+grid secret, read it from the env at request time, never write it into code or
+`cloudgrid.yaml`, and never switch to Cloudgrid's key on your own. From the
+next Runtime SDK release, its `ai-integration-selection` recipe has the full
+decision table.
+
 ### B7. Plug shape
 
 - No `needs:` and one self-contained HTML file -> an instant static page:

@@ -7,7 +7,7 @@ shared across sessions.
 
 ## How the grid gives you AI + a database
 
-You do **not** set an API key or provision a database. In `cloudgrid.yaml` you
+Managed AI needs no key, and you do not provision a database. In `cloudgrid.yaml` you
 declare `needs: { ai: true, database: true }`, and the grid:
 
 - lets the app call the **AI gateway** with its in-grid identity: `@cloudgrid-io/runtime`
@@ -30,8 +30,11 @@ const { text: reply } = await runtime.ai.chat({
 
 `runtime.ai.chat` takes no key — the SDK reads `RUNTIME_GATEWAY_URL` (injected by
 the grid) and uses the in-grid identity, so it only works inside a deployed grid
-app (or under `grid dev`). Do **not** pass or set an API key, and never reference
-the env var yourself.
+app (or under `grid dev`). No key is needed for managed AI, and never reference
+the env var yourself. If the user gives their own provider key (for example for a
+model the gateway does not offer), keep it: store it as a grid secret, read it
+from the env at request time, and follow the AI selection rule in the
+`capability-map` reference.
 
 A failed call throws `GridAIError` (`status`, `code`). The chat route answers a
 429 (`RATE_LIMITED`) with 429 and a 5xx (`AI_UNAVAILABLE`) with 503, each with a

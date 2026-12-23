@@ -98,6 +98,16 @@ A single page (a landing page, a poster, a quick tool) skips this. The
   a non-standard port may not be reachable from an app today. Pick the shape from
   what they have, set the matching `needs:`/`services:`, and wire the secret.
   See the `cloudgrid-yaml` reference.
+- **AI: pick the path, then say which and why.** Managed AI needs no key: in a
+  Node.js app, declare `needs: { ai: true }` and call `runtime.ai.chat`,
+  `generate`, `vision` or `embeddings` from the Runtime SDK, `@cloudgrid-io/runtime`.
+  Use it only where the operation, provider, model and key all run through it end
+  to end; otherwise, or in another language, call the provider directly, which is
+  a supported pattern. If the user gives a provider key, keep it: store it as a
+  grid secret, read it from the env at request time, never write it into code or
+  `cloudgrid.yaml`, and never switch to Cloudgrid's key on your own. From the
+  next Runtime SDK release, its `ai-integration-selection` recipe has the full
+  decision table.
   Persistent archetypes: `app-with-data` (a web UI), `api-service` (a plain
   Node/JSON backend API), and `ai-app` (a chatbot; adds `needs: { ai: true }`
   and calls the grid AI gateway through the CloudGrid runtime SDK,

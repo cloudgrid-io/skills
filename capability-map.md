@@ -187,7 +187,17 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 2. Adopt that template's `needs:`. Persistence → `database` (`app-with-data` or
    `api-service`); talks to an LLM → `ai: true` + `database` (`ai-app`), calling
    the gateway with the `@cloudgrid-io/runtime` SDK (no key; in a project that
-   has it installed, `grid recipes` prints worked examples); scheduled
+   has it installed, `grid recipes` prints worked examples). **Which AI path:**
+   managed AI (Node.js, `needs: { ai: true }`, no key) only where the operation,
+   provider, model and key all run through the gateway end to end; otherwise, or
+   in another language, a direct provider integration (supported). A key the user
+   gives is kept: a grid secret (`grid secrets set NAME=value`), read from the env
+   at request time, never in code or `cloudgrid.yaml`, never swapped for
+   Cloudgrid's key silently. Direct calls do not appear in Cloudgrid AI usage.
+   An OpenAI key for embeddings only can instead run through the gateway for the
+   whole grid: a grid admin sets it with `PUT /api/v2/grids/<slug>/service-providers`
+   (tell the user first). From the next Runtime SDK release,
+   `grid recipes ai-integration-selection` prints the full decision table. Scheduled
    work → a `type: cron` service (Python/Node, supported on 0.14.0). (Held for now:
    RAG's ideal `vector: pgvector` now works - #1545 shipped; the shipped
    templates still store embeddings in Mongo until they are updated.)

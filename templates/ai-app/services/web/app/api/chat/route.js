@@ -3,8 +3,8 @@
 //
 // The AI call uses @cloudgrid-io/runtime with ZERO config — no API key. The SDK
 // reads the gateway URL from RUNTIME_GATEWAY_URL (injected by the grid) all on
-// its own, so it only works inside a deployed grid app (or under `grid dev`). Do
-// NOT set a key or reference the env var yourself.
+// its own, so it only works inside a deployed grid app (or under `grid dev`). No
+// key is needed for managed AI; do not reference the env var yourself.
 import { NextResponse } from "next/server";
 import { runtime, GridAIError } from "@cloudgrid-io/runtime";
 import { getDb } from "../../../lib/db.js";

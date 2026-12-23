@@ -120,6 +120,13 @@ Secrets/config (all gated, read lazily):
   OpenAI-compatible endpoint.
 - `ANSWER_MODEL` (default `gpt-4o-mini`) — the grounded-answer chat model.
 
+This template calls the provider directly with the user's own key, which is a
+supported pattern; keep it that way when the user gave a key. These embeddings
+and answer calls do not appear in Cloudgrid AI usage. Managed embeddings through
+the Runtime SDK (`@cloudgrid-io/runtime`, Node.js) need no key; offer them as an
+alternative, never switch silently. From the next Runtime SDK release,
+`grid recipes ai-integration-selection` prints the full selection rule.
+
 ---
 
 ## 6. Secrets via `grid secrets set`

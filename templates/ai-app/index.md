@@ -14,8 +14,10 @@ across sessions.
 2. **The AI call is zero-config — no API key.** `import { runtime } from
    "@cloudgrid-io/runtime"` then `runtime.ai.chat({ model, messages })`. The SDK
    reads the gateway URL from `RUNTIME_GATEWAY_URL` (injected by the grid) itself,
-   so it only works inside a deployed grid app (or under `grid dev`). Do NOT pass
-   or set an API key, and never reference the env var yourself. Chat expects a
+   so it only works inside a deployed grid app (or under `grid dev`). No key is
+   needed for managed AI, and never reference the env var yourself. If the user
+   gives their own provider key, keep it in a grid secret and follow the AI
+   selection rule in the `capability-map` reference. Chat expects a
    `model` and returns `{ text }`. A failed call throws `GridAIError` with
    `status` and `code`; the chat route answers 429 and 5xx with a clear message.
    More patterns: `grid recipes` (for example `grid recipes chat-with-memory`).
@@ -124,8 +126,8 @@ export async function getDb() {
 //
 // The AI call uses @cloudgrid-io/runtime with ZERO config — no API key. The SDK
 // reads the gateway URL from RUNTIME_GATEWAY_URL (injected by the grid) itself,
-// so it only works inside a deployed grid app (or under `grid dev`). Do NOT set a
-// key or reference the env var yourself.
+// so it only works inside a deployed grid app (or under `grid dev`). No key is
+// needed for managed AI; do not reference the env var yourself.
 import { NextResponse } from "next/server";
 import { runtime, GridAIError } from "@cloudgrid-io/runtime";
 import { getDb } from "../../../lib/db.js";
