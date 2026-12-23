@@ -192,7 +192,7 @@ hard-rejects the combination).
 | `pubsub` | Redis broadcast pub/sub | `PUBSUB_REDIS_URL` |
 | `vector` | pgvector on Postgres (embeddings, semantic search) | `VECTOR_PGVECTOR_URL` (+ `PGVECTOR_URL`) |
 | `disk` | persistent FS mount (pins to 1 replica) | `DISK_PATH` |
-| `ai` | AI Gateway via the CloudGrid runtime SDK | `RUNTIME_GATEWAY_URL` |
+| `ai` | AI Gateway via the CloudGrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it gates nothing | `RUNTIME_GATEWAY_URL`, in every service either way |
 
 One more exists but is **gated: do not author it yet**:
 
@@ -271,4 +271,6 @@ a build actually needs it:
 
 It covers custom domains, health probes, scaling, inter-entity `calls` and
 `callers`, vault mapping, connectors and triggers, agent metadata, and per-service
-persistence.
+persistence. `hooks:`, `triggers:`, and `agent.schedule` are accepted but not
+active yet: nothing is sent, delivered, or run. Use a `type: cron` service for
+scheduled work.

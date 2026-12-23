@@ -159,9 +159,9 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 | `queue: true` | Redis durable job queue | `QUEUE_REDIS_URL` | Injects via `needs:` |
 | `pubsub: true` | Redis pub/sub broadcast | `PUBSUB_REDIS_URL` | Injects via `needs:` |
 | `vector: pgvector` | pgvector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | **Injects via `needs:`** (#1545 shipped, verified live 2026-07-16) |
-| `object_storage: true` | GCS bucket | `OBJECT_STORAGE_GCS_BUCKET`, `OBJECT_STORAGE_GCS_REGION` | **GATED (#1678)** - rejected at plug-time; use `disk` or a BYO bucket via secret |
+| `object_storage: true` | Object bucket (not provisioned) | none | **GATED (#1678)** - rejected at plug-time; use `disk` or a BYO bucket via secret |
 | `disk: true` | Persistent filesystem at `/data` | `DISK_PATH` | Injects via `needs:` |
-| `ai: true` | AI Gateway access | `RUNTIME_GATEWAY_URL` | Injects via `needs:` |
+| `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Gates nothing; call the gateway with `@cloudgrid-io/runtime` |
 | `type: cron` (service) | Scheduled job (`schedule`, `timezone`) | — | Service type, not a need |
 
 ### Injection status
@@ -185,7 +185,9 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 
 1. Read the request; match it against the workflow `when:` triggers above.
 2. Adopt that template's `needs:`. Persistence → `database` (`app-with-data` or
-   `api-service`); talks to an LLM → `ai: true` + `database` (`ai-app`); scheduled
+   `api-service`); talks to an LLM → `ai: true` + `database` (`ai-app`), calling
+   the gateway with the `@cloudgrid-io/runtime` SDK (no key; in a project that
+   has it installed, `grid recipes` prints worked examples); scheduled
    work → a `type: cron` service (Python/Node, supported on 0.14.0). (Held for now:
    RAG's ideal `vector: pgvector` now works - #1545 shipped; the shipped
    templates still store embeddings in Mongo until they are updated.)
@@ -208,10 +210,13 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 > would you like?
 
 Under the hood: **managed** is `needs: { database: true }` (grid provisions Mongo,
-injects `DATABASE_MONGODB_URL`); **bring-your-own** is
-`needs: { database: { tier: external, secret: MY_DB } }` plus
-`grid secrets set MY_DB=<connection-string>` (the connection string lives in env
-secrets, never committed).
+injects `DATABASE_MONGODB_URL`); **bring-your-own** is not a `needs:` form: store
+the connection string as an app secret (`grid secrets set MY_DB_URL=<connection-string>`)
+or a vault item mapped in `vault:`, and the app reads `process.env.MY_DB_URL` with
+the database's own driver (never committed). The database must accept
+connections from the grid. A database that listens on a non-standard port may
+not be reachable from an app today. `needs.database: dedicated` and
+`{ tier: external }` are rejected at plug.
 
 **"Can I run something on a schedule / every day?"**
 > Yes — add a `type: cron` service (`schedule` + `timezone`). Python and Node cron
