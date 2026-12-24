@@ -159,7 +159,7 @@ engine hint. Cron is NOT a need — it is a **service type** (`type: cron` with
 | `queue: true` | Redis durable job queue | `QUEUE_REDIS_URL` | Injects via `needs:` |
 | `pubsub: true` | Redis pub/sub broadcast | `PUBSUB_REDIS_URL` | Injects via `needs:` |
 | `vector: pgvector` | pgvector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | **Injects via `needs:`** (#1545 shipped, verified live 2026-07-16) |
-| `object_storage: true` | Object bucket (not provisioned) | none | **GATED (#1678)** - rejected at plug-time; use `disk` or a BYO bucket via secret |
+| `object_storage: true` | Object bucket (not provisioned) | none | **GATED**: rejected at plug-time; use `disk` or a BYO bucket via secret |
 | `disk: true` | Persistent filesystem at `/data` | `DISK_PATH` | Injects via `needs:` |
 | `ai: true` | Records that the app uses the AI Gateway | `RUNTIME_GATEWAY_URL` is in every service, declared or not | Grants no access; managed AI may not be available on every grid. Call it with `@cloudgrid-io/runtime`; see "Which AI path" below |
 | `type: cron` (service) | Scheduled job (`schedule`, `timezone`) | — | Service type, not a need |

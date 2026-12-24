@@ -14,7 +14,7 @@ across sessions.
 2. **The AI call is zero-config — no API key.** `import { runtime } from
    "@cloudgrid-io/runtime"` then `runtime.ai.chat({ model, messages })`. The SDK
    reads the gateway URL from `RUNTIME_GATEWAY_URL` (injected by the grid) itself,
-   so it only works inside a deployed grid app (or under `grid dev`). No key is
+   so it only works inside an app on the grid (or under `grid dev`). No key is
    needed for managed AI, and never reference the env var yourself. Managed AI may
    not be available on every grid. Customers may use their own provider
    credentials where supported and permitted; see the AI selection rule in the
@@ -127,7 +127,7 @@ export async function getDb() {
 //
 // The AI call uses @cloudgrid-io/runtime with ZERO config — no API key. The SDK
 // reads the gateway URL from RUNTIME_GATEWAY_URL (injected by the grid) itself,
-// so it only works inside a deployed grid app (or under `grid dev`). No key is
+// so it only works inside an app on the grid (or under `grid dev`). No key is
 // needed for managed AI; do not reference the env var yourself.
 import { NextResponse } from "next/server";
 import { runtime, GridAIError } from "@cloudgrid-io/runtime";
@@ -141,7 +141,7 @@ async function messages() {
 
 // Turn a busy or unavailable AI gateway into a clear answer instead of an
 // unhandled 500. 429: RATE_LIMITED (or an AI usage limit was reached).
-// 5xx: AI_UNAVAILABLE. Anything else is rethrown.
+// 5xx (503 or another 5xx): AI_UNAVAILABLE, temporary. Anything else is rethrown.
 function aiErrorResponse(err) {
   if (!(err instanceof GridAIError)) return null;
   if (err.status === 429) {

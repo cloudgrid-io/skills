@@ -407,7 +407,7 @@ service type.**
 | `queue` | Durable job queue substrate | `QUEUE_REDIS_URL` | Redis |
 | `pubsub` | Broadcast pub/sub | `PUBSUB_REDIS_URL` | Redis |
 | `vector` | Vector embeddings DB | `VECTOR_PGVECTOR_URL` (+legacy `PGVECTOR_URL`) | pgvector (Postgres) |
-| `object_storage` | Object/blob bucket - **GATED (#1678)**: rejected at plug-time, use `disk` or a BYO bucket via secret | none (not provisioned) | none yet |
+| `object_storage` | Object/blob bucket (**GATED**): rejected at plug-time, use `disk` or a BYO bucket via secret | none (not provisioned) | none yet |
 | `disk` | Persistent filesystem mount | `DISK_PATH` | PVC |
 | `ai` | Records that the app uses AI. It does not grant access; managed AI may not be available on every grid | `RUNTIME_GATEWAY_URL` (in every service) | Cloudgrid AI Gateway |
 
@@ -431,7 +431,7 @@ needs:
   vector: pgvector                              # pgvector explicitly
   vector: { engine: pgvector, dim: 1536 }       # With dimension hint
 
-  # object_storage - GATED (#1678), rejected at plug-time; use disk: or a BYO bucket via a secret.
+  # object_storage: GATED, rejected at plug-time; use disk: or a BYO bucket via a secret.
 
   disk: true                                    # 50MB at /data
   disk: { size: 1Gi, mount: /var/data }         # Custom (forbidden mounts: /proc, /sys, /dev)

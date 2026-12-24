@@ -85,7 +85,7 @@ runtime (after `grid plug`).
   `grid secrets set <item>` (e.g. `grid secrets set stripe-live-key`); the platform
   injects them as the named env vars. Read them lazily too (inside the Stripe/auth
   client getters), not at module top level.
-- **AI (only if you add tutoring/quiz-gen)** — `needs: { ai: true }` (records the
+- **AI (only if you add tutoring/quiz-gen)**: `needs: { ai: true }` (records the
   use; every service gets **`RUNTIME_GATEWAY_URL`**); call it via `@cloudgrid-io/runtime`. Not enabled in this
   blueprint; add the need if you want it.
 

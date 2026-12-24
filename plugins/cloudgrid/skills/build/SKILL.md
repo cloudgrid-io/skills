@@ -253,10 +253,10 @@ Keep these gateway response categories distinct:
 |---|---|---|---|
 | Unsupported | 400 `MODEL_NOT_SUPPORTED`; 501 `NOT_IMPLEMENTED` | The gateway does not offer this | Rows 4 to 6 above. |
 | Configuration | 400 `BYO_KEY_MISSING`, `BYO_KEY_UNREADABLE` | The grid is set to use its own embeddings key, and the key is missing or unreadable; the gateway does not fall back to Cloudgrid's key | Tell the user a grid admin must fix the grid's key. Do not switch to managed AI or change the setting. |
-| Authorization or identity | 401 `MISSING_IDENTITY`, 401 `IDENTITY_EXPIRED`, 400 `INVALID_IDENTITY`, 403 `FORBIDDEN` | The call is not coming from a deployed grid app (or a local dev run) with a valid identity | Fix where the code runs; do not change path or keys. |
+| Authorization or identity | 401 `MISSING_IDENTITY`, 401 `IDENTITY_EXPIRED`, 401 `IDENTITY_INVALID`, 400 `INVALID_IDENTITY`, 403 `FORBIDDEN` | The call is not coming from an app on the grid (or a local dev run) with a valid identity | Fix where the code runs; do not change path or keys. |
 | Configured limit | 429 `AI_TOKEN_CAP_EXCEEDED` | A configured app or grid monthly limit was reached | Explain that the limit was reached, and point the user to the grid admin who manages limits. Do not suggest switching credentials or a direct integration. |
 | Platform allowance | 429 `AI_BUDGET_EXCEEDED` | The Cloudgrid AI allowance for the app is used up, or AI is turned off for the app | Explain. Do not assume a customer key or a direct integration is authorized; mention permitted alternatives only when the user or admin asks and they are permitted. |
-| Temporary | 429 `RATE_LIMITED`; 503 `AI_UNAVAILABLE` | Busy or unavailable | Retry later with backoff; do not change path. |
+| Temporary | 429 `RATE_LIMITED`; 503 or another 5xx `AI_UNAVAILABLE` | Busy or unavailable; treat any 5xx with this code as temporary | Retry later with backoff; do not change path. |
 
 ## Step 4: Config that does NOT go in cloudgrid.yaml
 
