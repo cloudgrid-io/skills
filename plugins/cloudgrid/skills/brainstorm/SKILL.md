@@ -229,7 +229,7 @@ Where a resource injects an env var, read it LAZILY (never at module top level).
 | keep small state that must not vanish | `needs: { kv: true }` (Redis, no eviction) | `KV_REDIS_URL` | feature flags, counters, sessions, rate limits |
 | run background jobs | `needs: { queue: true }` (BullMQ) | `QUEUE_REDIS_URL` | email sending, imports, image and video processing |
 | push live updates | `needs: { pubsub: true }` (Redis broadcast) | `PUBSUB_REDIS_URL` | chat, notifications, multiplayer, live dashboards |
-| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed gateway) | call through the CloudGrid runtime SDK - no API key | chatbots, summarizers, content tools, agents |
+| use an LLM (chatbot, summarize, generate) | `needs: { ai: true }` (managed AI, where available on the grid; it records the use and grants no access) | call through the Cloudgrid runtime SDK, `@cloudgrid-io/runtime`, whose recipes the Cloudgrid command-line tool prints - no API key | chatbots, summarizers, content tools, agents |
 | run on a schedule | a `type: cron` service (`path: false`) | - | daily digests, cleanups, scrapers, reminders |
 | semantic search / embeddings | `needs: { vector: pgvector }` (template: `simple-semantic-search`) | `VECTOR_PGVECTOR_URL` | document search, RAG, recommendations |
 | durable files on disk | `needs: { disk: true }` | `DISK_PATH` | uploads, SQLite, generated PDFs and images |
@@ -237,13 +237,26 @@ Where a resource injects an env var, read it LAZILY (never at module top level).
 | per-app secrets and plain config | grid secrets and env vars, set by the user from the CloudGrid console or command-line tool (not yaml) | the vars you name | third-party API keys, toggles, log levels |
 | its own domain | a custom domain, added by the user from the CloudGrid console or command-line tool | - | anything production-facing |
 | call another of your apps | `calls:` / `callers:` | - | one backend serving several apps |
-| react to outside events | `connectors:` / `triggers:` (see the `cloudgrid-yaml` doc) | - | inbound events from other services, integrations |
-| be an agent, not an app | `agent:` with a `schedule:` or `trigger: webhook`, one service each | - | scheduled bots, monitors, report writers |
+| react to outside events | a route in your own service that the outside service calls (`triggers:` and `hooks:` are accepted but not active yet: nothing is delivered or sent) | - | inbound events from other services, integrations |
+| be an agent, not an app | a `type: cron` service for scheduled work (`agent:` fields, `schedule:` included, are accepted but not active yet: nothing runs on them) | - | scheduled bots, monitors, report writers |
 
 Never hardcode a connection string or commit a secret - the platform injects
 them. Read injected vars lazily inside a getter or handler. Everything in the
 table is provided by the grid: each one is a line in `cloudgrid.yaml` or a
 grid-level option, with nothing extra to set up or sign up for.
+
+**AI: gateway first, by what it supports.** Prefer the Cloudgrid gateway
+(`@cloudgrid-io/runtime`, Node.js) when it supports the whole combination:
+language, operation, provider, model, credential mode, and the grid's setup.
+Customer credentials through the gateway exist only for OpenAI embeddings, as
+a grid-wide setting that only a grid admin can change; it is not self-service
+today, so an agent does not configure it. Otherwise explain the
+limitation and offer a direct provider integration where permitted, outside
+Cloudgrid AI metering and analytics. Never silently discard a customer key,
+swap in a Cloudgrid-funded key, or migrate an existing integration. A 429 usage
+limit is reported, never routed around. The full decision table is in the
+`build` skill; newer Runtime SDK releases also ship it as the
+`ai-integration-selection` recipe.
 
 ### B7. Plug shape
 

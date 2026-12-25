@@ -9,7 +9,8 @@ description: |
   live, put it online. Do not trigger on bare nouns (app, site, html, game)
   without creation or go-live intent - "fix the bug in my app" or "refactor the
   site module" are not build requests. CloudGrid runs the app at a public URL
-  and provides managed database, cache, disk, and an AI gateway with no API key.
+  and provides managed database, cache, disk, and managed AI with no key where
+  available on the grid.
   This skill structures the project (cloudgrid.yaml, services, needs) and plugs
   it into a grid.
 ---
@@ -18,7 +19,8 @@ description: |
 
 This skill takes a request from idea to a live URL on CloudGrid. The app runs
 on the grid with the infrastructure it declares (managed database, cache, disk,
-an AI gateway with no API key), in any language or stack, with no container file
+managed AI with no key where available on the grid), in any language or stack,
+with no container file
 or Kubernetes to write.
 
 Every step goes through the CloudGrid connector's `grid_*` tools (`grid_start`,
@@ -192,7 +194,7 @@ hard-rejects the combination).
 | `pubsub` | Redis broadcast pub/sub | `PUBSUB_REDIS_URL` |
 | `vector` | pgvector on Postgres (embeddings, semantic search) | `VECTOR_PGVECTOR_URL` (+ `PGVECTOR_URL`) |
 | `disk` | persistent FS mount (pins to 1 replica) | `DISK_PATH` |
-| `ai` | AI Gateway via the CloudGrid runtime SDK | `RUNTIME_GATEWAY_URL` |
+| `ai` | AI Gateway via the Cloudgrid runtime SDK, `@cloudgrid-io/runtime` (no key; its recipes cover chat, embeddings, and search). Declaring it records the use; it does not grant access (managed AI may not be available on every grid; see the AI selection section below) | `RUNTIME_GATEWAY_URL`, in every service |
 
 One more exists but is **gated: do not author it yet**:
 
@@ -209,6 +211,52 @@ needs:
 `needs` can sit at the app level (shared) or inside a single service to scope it
 there. A per-service `needs` merges with the app-level one. Read every injected
 var LAZILY (inside a getter or handler, never at module top level).
+
+**AI: choose the path by what the gateway supports.** Existing integrations
+stay as they are; never migrate them. For a new one:
+
+1. Prefer the Cloudgrid gateway (`@cloudgrid-io/runtime`) when it supports the
+   whole combination: runtime language, operation, provider, model, credential
+   mode, and the grid's configuration and authorization.
+2. Customer credentials through the gateway exist today for OpenAI embeddings
+   only. Running embeddings on the grid's own OpenAI key is a grid-wide
+   setting: it changes embeddings for every app in the grid, and only a grid
+   admin can change it. The key is kept encrypted in the grid's vault and is
+   never shown back. It is not self-service today (no command, Console setting
+   or public API), so an agent does not configure it. Never imply customer keys
+   for chat, generate, vision or image.
+3. Unsupported combination: explain the limitation and offer a direct provider
+   integration where permitted, keeping the customer's provider and credential
+   choice. Direct calls are outside Cloudgrid AI token metering and AI usage
+   analytics; say so.
+4. Never silently discard a customer key, replace it with a Cloudgrid-funded
+   key, or migrate an existing integration. A key lives in a grid secret, read
+   at request time, never in code or `cloudgrid.yaml`.
+5. A usage-limit refusal (429 `AI_TOKEN_CAP_EXCEEDED` or `AI_BUDGET_EXCEEDED`)
+   is not a reason to change the integration path. Report it; do not suggest
+   routing around it.
+6. Details: the Runtime SDK's `ai-integration-selection` recipe, in newer SDK
+   releases. Where the recipe is missing, use the tables below.
+
+| # | Situation (new integration) | What the gateway supports today | What to do |
+|---|---|---|---|
+| 1 | Not Node.js | No gateway SDK for other languages; the gateway's HTTP contract is not published | Explain; offer a direct provider integration where permitted (key in a grid secret, read at request time), outside Cloudgrid AI metering and analytics. Do not hand-call gateway endpoints. |
+| 2 | Node.js, no customer key; chat, generate, vision or embeddings with a model from `runtime.ai.models()` | Managed AI (Cloudgrid's key), where available on the grid | Suggest managed AI (`needs: { ai: true }`, `runtime.ai.*`). It may not be available on every grid. |
+| 3 | Node.js, customer OpenAI key, embeddings | Customer key through the gateway, grid-wide | If the grid already uses its own embeddings key, use the gateway. Otherwise this is not self-service today: explain, and offer managed AI or a direct integration where permitted. Never change grid-wide settings. |
+| 4 | Customer key for chat, generate or vision (any provider) | Not available (the gateway uses Cloudgrid's key) | Explain. Offer a direct integration where permitted, keeping the customer's provider and key, outside Cloudgrid AI metering and analytics. Managed AI may be mentioned as an alternative; never switch to it silently. |
+| 5 | Provider or model the gateway does not offer (for example an OpenAI chat model) | Not supported (400 `MODEL_NOT_SUPPORTED`) | Same as row 4. |
+| 6 | Image generation | Not implemented (`runtime.ai.image()` returns 501 `NOT_IMPLEMENTED`) | Explain; offer a direct integration where permitted. |
+
+Keep these gateway response categories distinct:
+
+| Category | Code | Meaning | What to do |
+|---|---|---|---|
+| Unsupported | 400 `MODEL_NOT_SUPPORTED`; 501 `NOT_IMPLEMENTED` | The gateway does not offer this | Rows 4 to 6 above. |
+| Configuration | 400 `BYO_KEY_MISSING`, `BYO_KEY_UNREADABLE` | The grid is set to use its own embeddings key, and the key is missing or unreadable; the gateway does not fall back to Cloudgrid's key | Tell the user a grid admin must fix the grid's key. Do not switch to managed AI or change the setting. |
+| Authorization or identity | 401 `MISSING_IDENTITY`, 401 `IDENTITY_EXPIRED`, 401 `IDENTITY_INVALID`, 400 `INVALID_IDENTITY`, 403 `FORBIDDEN` | The call is not coming from an app on the grid (or a local dev run) with a valid identity | Fix where the code runs; do not change path or keys. |
+| Configured limit | 429 `AI_TOKEN_CAP_EXCEEDED` | A configured app or grid monthly limit was reached | Explain that the limit was reached, and point the user to the grid admin who manages limits. Do not suggest switching credentials or a direct integration. |
+| Platform allowance | 429 `AI_BUDGET_EXCEEDED` | The Cloudgrid AI allowance for the app is used up, or AI is turned off for the app | Explain. Do not assume a customer key or a direct integration is authorized; mention permitted alternatives only when the user or admin asks and they are permitted. |
+| Temporary | 429 `RATE_LIMITED`; 503 or another 5xx `AI_UNAVAILABLE` | Busy or unavailable; treat any 5xx with this code as temporary | Retry later with backoff; do not change path. |
 
 ## Step 4: Config that does NOT go in cloudgrid.yaml
 
@@ -271,4 +319,6 @@ a build actually needs it:
 
 It covers custom domains, health probes, scaling, inter-entity `calls` and
 `callers`, vault mapping, connectors and triggers, agent metadata, and per-service
-persistence.
+persistence. `hooks:`, `triggers:`, and `agent.schedule` are accepted but not
+active yet: nothing is sent, delivered, or run. Use a `type: cron` service for
+scheduled work.
