@@ -8,7 +8,8 @@ description: Use when the user asks to put an app, page, game, dashboard, or too
 
 CloudGrid runs the user's web apps at a live public URL and provides the
 infrastructure they need: managed MongoDB, Redis (cache, queues, pub/sub),
-pgvector, persistent disk, and an AI gateway that needs no API key. An app
+pgvector, persistent disk, and managed AI that needs no key where available on
+the grid. An app
 declares what it needs in `cloudgrid.yaml`; the grid provisions it and injects
 the connection details as env vars. "Plug" is the CloudGrid word for putting a
 thing live on a grid.
@@ -90,14 +91,32 @@ A single page (a landing page, a poster, a quick tool) skips this. The
   (Postgres, MySQL, MongoDB, Supabase, Neon, PlanetScale, Firebase, ...), CloudGrid
   supports both. Two shapes: **managed**:
   `needs: { database: true }` provisions Mongo and injects `DATABASE_MONGODB_URL`;
-  **bring-your-own**: `needs: { database: { tier: external, secret: MY_DB } }` plus
-  a grid secret named `MY_DB` that holds the connection string (the user sets it
-  from the CloudGrid console or command-line tool; it is never committed). Pick the shape from what they have, set the matching
-  `needs:`/`services:`, and wire the secret. See the `cloudgrid-yaml` reference.
+  **bring-your-own** is not a `needs:` form: the connection string goes in an
+  app secret such as `MY_DB_URL` (the user sets it with the Cloudgrid
+  command-line tool) or in a vault item mapped in `vault:`, and the app reads
+  that env var with the database's own driver. It is never committed. The
+  database must accept connections from the grid. A database that listens on
+  a non-standard port may not be reachable from an app today. Pick the shape from
+  what they have, set the matching `needs:`/`services:`, and wire the secret.
+  See the `cloudgrid-yaml` reference.
+- **AI: gateway first, by what it supports.** Prefer the Cloudgrid gateway
+  (`@cloudgrid-io/runtime`, Node.js) when it supports the whole combination:
+  language, operation, provider, model, credential mode, and the grid's setup.
+  Customer credentials through the gateway exist only for OpenAI embeddings, as
+  a grid-wide setting that only a grid admin can change; it is not self-service
+  today, so an agent does not configure it. Otherwise explain the
+  limitation and offer a direct provider integration where permitted, outside
+  Cloudgrid AI metering and analytics. Never silently discard a customer key,
+  swap in a Cloudgrid-funded key, or migrate an existing integration. A 429 usage
+  limit is reported, never routed around. The full decision table is in the
+  `build` skill; newer Runtime SDK releases also ship it as the
+  `ai-integration-selection` recipe.
   Persistent archetypes: `app-with-data` (a web UI), `api-service` (a plain
   Node/JSON backend API), and `ai-app` (a chatbot; adds `needs: { ai: true }`
-  and calls the grid AI gateway through the CloudGrid runtime SDK, as the
-  template shows). The DB-CRUD family
+  and calls the grid AI gateway through the Cloudgrid runtime SDK,
+  `@cloudgrid-io/runtime`, as the template shows; the SDK ships recipes for
+  chat, embeddings, search, and database connections, which the Cloudgrid
+  command-line tool prints). The DB-CRUD family
   (`crm`, `kanban`, `task-manager`, `admin-dashboard`, `invoice`, `inventory`,
   `job-board`, `ticket-system`) shares the `app-with-data` shape, differing only
   by domain schema + UI. All are runtime apps, plugged with `artifact_files`.
